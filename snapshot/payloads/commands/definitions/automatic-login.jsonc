@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "default": "automatic-login",
+  "commands": [
+    {
+      "id": "automatic-login",
+      "summary": "Configure automatic sign-in for the next boot",
+      "kind": "program",
+      "parser": "generated",
+      "policy": {"option_mode":"leading","double_dash":"terminator","unknown_option":"error","short_clusters":false},
+      "arguments": [],
+      "subcommands": [
+        {
+          "id": "off",
+          "summary": "Require manual sign-in on the next boot",
+          "parser": "generated",
+          "policy": {"option_mode":"leading","double_dash":"terminator","unknown_option":"error","short_clusters":false},
+          "arguments": []
+        },
+        {
+          "id": "set",
+          "summary": "Select an enabled ordinary user",
+          "parser": "generated",
+          "policy": {"option_mode":"leading","double_dash":"terminator","unknown_option":"error","short_clusters":false},
+          "arguments": [{"id":"username","metavar":"USER","summary":"Installed login name","type":"string","min":1,"max":1}]
+        }
+      ],
+      "prose": [{"heading":"AUTHORIZATION","path":"automatic-login.md"}]
+    }
+  ]
+}

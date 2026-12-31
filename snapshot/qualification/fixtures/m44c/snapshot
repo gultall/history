@@ -1,0 +1,1 @@
+cat /sys/battery && cat /sys/power && cat /sys/cpu/summary && cat /sys/disk/*/stats

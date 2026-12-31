@@ -1,0 +1,7 @@
+Open JSON Editor from Menu → Programs or run `json-editor PATH`. Use File → New (Ctrl+N) to start an untitled document with an empty object, or File → Open (Ctrl+O) to browse for an existing document. Paths starting with `~/` are relative to your home. Files ending in `.jsonc` accept comments and trailing commas. Other paths use strict JSON.
+
+Select an object or array in the tree to see its contents in the property table. Double-click a table row to open a container or edit a scalar. Strings and property names use plain text. Numbers validate before accepting. Select True or False for booleans. Editing null or adding a value lets you pick its type. Tab moves between panes or dialog controls, Enter accepts, and Escape cancels.
+
+Right-click in either pane for actions on the selected item. Right-click empty space in the property table to add to the current container. The Edit menu offers the same operations and Undo (Ctrl+Z). Arrays support inserting before an item, moving an item up or down, and deleting an item. The root can be a container or scalar and cannot be deleted.
+
+File → Save (Ctrl+S) writes the current document and opens the shared Save dialog if it is untitled. File → Save As (Ctrl+Shift+S) saves to another path and asks before replacing an existing file. Replacing a file requires ownership of a native regular file, write and metadata access, and permission to replace its name. If the file changed on disk, reopen it before editing further. Creating, opening or closing a document prompts before losing unsaved edits.

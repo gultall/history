@@ -1,0 +1,278 @@
+diff --git a/extmod/vfs_posix_file.c b/extmod/vfs_posix_file.c
+index 501550c..c44e457 100644
+--- a/extmod/vfs_posix_file.c
++++ b/extmod/vfs_posix_file.c
+@@ -33,6 +33,7 @@
+ #if MICROPY_VFS_POSIX
+
+ #include <fcntl.h>
++#include <stdio.h>
+ #include <unistd.h>
+
+ #ifdef _WIN32
+@@ -118,6 +119,20 @@ static MP_DEFINE_CONST_FUN_OBJ_1(vfs_posix_file_fileno_obj, vfs_posix_file_filen
+ static mp_uint_t vfs_posix_file_read(mp_obj_t o_in, void *buf, mp_uint_t size, int *errcode) {
+     mp_obj_vfs_posix_file_t *o = MP_OBJ_TO_PTR(o_in);
+     check_fd_is_open(o);
++    // The console is a native seat, exposed to this process by hosted_line_input.
++    if (o->fd == STDIN_FILENO && size && isatty(o->fd)) {
++        int c = fgetc(stdin);
++        if (c == EOF) {
++            if (ferror(stdin)) {
++                *errcode = errno;
++                return MP_STREAM_ERROR;
++            }
++            clearerr(stdin);
++            return 0;
++        }
++        *(unsigned char *)buf = c;
++        return 1;
++    }
+     ssize_t r;
+     MP_HAL_RETRY_SYSCALL(r, read(o->fd, buf, size), {
+         *errcode = err;
+@@ -151,44 +166,9 @@ static mp_uint_t vfs_posix_file_ioctl(mp_obj_t o_in, mp_uint_t request, uintptr_
+     }
+
+     switch (request) {
+-        case MP_STREAM_FLUSH: {
+-            int ret;
+-            // fsync(stdin/stdout/stderr) may fail with EINVAL (or ENOTSUP on macos or EBADF
+-            // on windows), because the OS doesn't buffer these except for instance when they
+-            // are redirected from/to file, but don't propagate that error out.  Because data
+-            // is not buffered by us, and stdin/out/err.flush() should just be a no-op.
+-            #if defined(__APPLE__)
+-            #define VFS_POSIX_STREAM_STDIO_ERR_CATCH (err == EINVAL || err == ENOTSUP)
+-            #elif defined(_MSC_VER)
+-            // In debug builds fsync (i.e. _commit on windows) will generate a debug report via _ASSERTE when
+-            // called with non-redirected stdin/stdout/stderr (i.e. _isatty) handles because FlushFileBuffers,
+-            // which it calls internally, will fail since console output is not buffered.
+-            // In release builds it also fails, but merely returns an error which is handled appropriately below.
+-            // The check for the handle being stdin/stdout/stderr is added explicitly because according to
+-            // the documentation _isatty is also true for serial ports for instance.
+-            #ifdef _DEBUG
+-            if ((o->fd == STDIN_FILENO || o->fd == STDOUT_FILENO || o->fd == STDERR_FILENO) && _isatty(o->fd)) {
+-                return 0;
+-            }
+-            #endif
+-            #define VFS_POSIX_STREAM_STDIO_ERR_CATCH (err == EINVAL || err == EBADF)
+-            #else
+-            #define VFS_POSIX_STREAM_STDIO_ERR_CATCH (err == EINVAL)
+-            #endif
+-            MP_HAL_RETRY_SYSCALL(ret, fsync(o->fd), {
+-                if (VFS_POSIX_STREAM_STDIO_ERR_CATCH
+-                    // Note: comparing fd against the standard FILENOs is technically not correct, for example:
+-                    // sys.stderr.close() in Python code results in close(STDERR_FILENO) here, but because
+-                    // open() uses the next available file descriptor, opening an arbitrary file with
+-                    // fd = open('/some/file') means that fd becomes STDERR_FILENO.
+-                    && (o->fd == STDIN_FILENO || o->fd == STDOUT_FILENO || o->fd == STDERR_FILENO)) {
+-                    return 0;
+-                }
+-                *errcode = err;
+-                return MP_STREAM_ERROR;
+-            });
++        // All writes are unbuffered. Gultall does not provide fsync.
++        case MP_STREAM_FLUSH:
+             return 0;
+-        }
+         case MP_STREAM_SEEK: {
+             struct mp_stream_seek_t *s = (struct mp_stream_seek_t *)arg;
+             MP_THREAD_GIL_EXIT();
+diff --git a/extmod/vfs_reader.c b/extmod/vfs_reader.c
+index de5c4e0..ce92772 100644
+--- a/extmod/vfs_reader.c
++++ b/extmod/vfs_reader.c
+@@ -56,10 +56,9 @@ static mp_uint_t mp_reader_vfs_readbyte(void *data) {
+             return MP_READER_EOF;
+         } else {
+             int errcode;
+-            reader->buflen = mp_stream_rw(reader->file, reader->buf, reader->bufsize, &errcode, MP_STREAM_RW_READ | MP_STREAM_RW_ONCE);
++            reader->buflen = mp_stream_rw(reader->file, reader->buf, reader->bufsize, &errcode, MP_STREAM_RW_READ);
+             if (errcode != 0) {
+-                // TODO handle errors properly
+-                return MP_READER_EOF;
++                mp_raise_OSError(errcode);
+             }
+             if (reader->buflen == 0) {
+                 return MP_READER_EOF;
+@@ -109,7 +108,7 @@ void mp_reader_new_file(mp_reader_t *reader, qstr filename) {
+     mp_reader_vfs_t *rf = m_new_obj_var(mp_reader_vfs_t, buf, byte, bufsize);
+     rf->file = file;
+     rf->bufsize = bufsize;
+-    rf->buflen = mp_stream_rw(rf->file, rf->buf, rf->bufsize, &errcode, MP_STREAM_RW_READ | MP_STREAM_RW_ONCE);
++    rf->buflen = mp_stream_rw(rf->file, rf->buf, rf->bufsize, &errcode, MP_STREAM_RW_READ);
+     if (errcode != 0) {
+         mp_raise_OSError(errcode);
+     }
+diff --git a/ports/unix/main.c b/ports/unix/main.c
+index 530e20a..02dc4dd 100644
+--- a/ports/unix/main.c
++++ b/ports/unix/main.c
+@@ -37,6 +37,7 @@
+ #include <sys/types.h>
+ #include <errno.h>
+ #include <signal.h>
++#include <limits.h>
+
+ #include "py/compile.h"
+ #include "py/runtime.h"
+@@ -80,8 +81,7 @@ long heap_size = 1024 * 1024 * (sizeof(mp_uint_t) / 4);
+
+ static void stderr_print_strn(void *env, const char *str, size_t len) {
+     (void)env;
+-    ssize_t ret;
+-    MP_HAL_RETRY_SYSCALL(ret, write(STDERR_FILENO, str, len), {});
++    fwrite(str, 1, len, stderr);
+     mp_os_dupterm_tx_strn(str, len);
+ }
+
+@@ -179,9 +179,16 @@ static int execute_from_lexer(int source_kind, const void *source, mp_parse_inpu
+ #include "shared/readline/readline.h"
+ #else
+ static char *strjoin(const char *s1, int sep_char, const char *s2) {
+-    int l1 = strlen(s1);
+-    int l2 = strlen(s2);
++    size_t l1 = strlen(s1);
++    size_t l2 = strlen(s2);
++    if (l2 > SIZE_MAX - 2 || l1 > SIZE_MAX - 2 - l2) {
++        exit(1);
++    }
+     char *s = malloc(l1 + l2 + 2);
++    if (!s) {
++        perror("micropython");
++        exit(1);
++    }
+     memcpy(s, s1, l1);
+     if (sep_char != 0) {
+         s[l1] = sep_char;
+@@ -196,7 +203,7 @@ static char *strjoin(const char *s1, int sep_char, const char *s2) {
+ static int do_repl(void) {
+     mp_hal_stdout_tx_str(MICROPY_BANNER_NAME_AND_VERSION);
+     mp_hal_stdout_tx_str("; " MICROPY_BANNER_MACHINE);
+-    mp_hal_stdout_tx_str("\nUse Ctrl-D to exit, Ctrl-E for paste mode\n");
++    mp_hal_stdout_tx_str("\nUse Ctrl-D to exit\n");
+
+     #if MICROPY_USE_READLINE == 1
+
+@@ -393,7 +400,11 @@ static void pre_process_options(int argc, char **argv) {
+                 #if MICROPY_ENABLE_GC
+                 } else if (strncmp(argv[a + 1], "heapsize=", sizeof("heapsize=") - 1) == 0) {
+                     char *end;
++                    errno = 0;
+                     heap_size = strtol(argv[a + 1] + sizeof("heapsize=") - 1, &end, 0);
++                    if (errno || heap_size <= 0) {
++                        goto invalid_arg;
++                    }
+                     // Don't bring unneeded libc dependencies like tolower()
+                     // If there's 'w' immediately after number, adjust it for
+                     // target word size. Note that it should be *before* size
+@@ -406,8 +417,14 @@ static void pre_process_options(int argc, char **argv) {
+                         end++;
+                     }
+                     if ((*end | 0x20) == 'k') {
++                        if (heap_size > LONG_MAX / 1024) {
++                            goto invalid_arg;
++                        }
+                         heap_size *= 1024;
+                     } else if ((*end | 0x20) == 'm') {
++                        if (heap_size > LONG_MAX / (1024 * 1024)) {
++                            goto invalid_arg;
++                        }
+                         heap_size *= 1024 * 1024;
+                     } else {
+                         // Compensate for ++ below
+@@ -417,7 +434,10 @@ static void pre_process_options(int argc, char **argv) {
+                         goto invalid_arg;
+                     }
+                     if (word_adjust) {
+-                        heap_size = heap_size * MP_BYTES_PER_OBJ_WORD / 4;
++                        if (heap_size > LONG_MAX / (long)(MP_BYTES_PER_OBJ_WORD / 4)) {
++                            goto invalid_arg;
++                        }
++                        heap_size *= MP_BYTES_PER_OBJ_WORD / 4;
+                     }
+                     // If requested size too small, we'll crash anyway
+                     if (heap_size < 700) {
+@@ -495,7 +515,7 @@ int main(int argc, char **argv) {
+ }
+
+ MP_NOINLINE int main_(int argc, char **argv) {
+-    #ifdef SIGPIPE
++    #if defined(SIGPIPE) && !defined(__gultall__)
+     // Do not raise SIGPIPE, instead return EPIPE. Otherwise, e.g. writing
+     // to peer-closed socket will lead to sudden termination of MicroPython
+     // process. SIGPIPE is particularly nasty, because unix shell doesn't
+@@ -510,10 +530,16 @@ MP_NOINLINE int main_(int argc, char **argv) {
+     #endif
+
+     pre_process_options(argc, argv);
++    extern void hosted_line_input(void);
++    hosted_line_input();
+
+     #if MICROPY_ENABLE_GC
+     #if !MICROPY_GC_SPLIT_HEAP
+     char *heap = malloc(heap_size);
++    if (!heap) {
++        perror("micropython: heap");
++        return 1;
++    }
+     gc_init(heap, heap + heap_size);
+     #else
+     assert(MICROPY_GC_SPLIT_HEAP_N_HEAPS > 0);
+@@ -734,7 +760,7 @@ MP_NOINLINE int main_(int argc, char **argv) {
+
+             // Set base dir of the script as first entry in sys.path.
+             char *p = strrchr(basedir, '/');
+-            mp_obj_list_store(mp_sys_path, MP_OBJ_NEW_SMALL_INT(0), mp_obj_new_str_via_qstr(basedir, p - basedir));
++            mp_obj_list_store(mp_sys_path, MP_OBJ_NEW_SMALL_INT(0), mp_obj_new_str_via_qstr(basedir, (p == basedir ? 1 : p - basedir)));
+             free(basedir);
+
+             set_sys_argv(argv, argc, a);
+diff --git a/ports/unix/mphalport.h b/ports/unix/mphalport.h
+index 0efd694..ed7f4ee 100644
+--- a/ports/unix/mphalport.h
++++ b/ports/unix/mphalport.h
+@@ -55,16 +55,11 @@ void mp_hal_stdio_mode_orig(void);
+
+ #if MICROPY_PY_BUILTINS_INPUT && MICROPY_USE_READLINE == 0
+
+-#include <malloc.h>
++#include <stdlib.h>
+ #include "py/misc.h"
+ #include "input.h"
+ #define mp_hal_readline mp_hal_readline
+-static inline int mp_hal_readline(vstr_t *vstr, const char *p) {
+-    char *line = prompt((char *)p);
+-    vstr_add_str(vstr, line);
+-    free(line);
+-    return 0;
+-}
++int mp_hal_readline(vstr_t *vstr, const char *p);
+
+ #elif MICROPY_PY_BUILTINS_INPUT && MICROPY_USE_READLINE == 1
+
+@@ -84,7 +79,7 @@ static inline int mp_hal_readline(vstr_t *vstr, const char *p) {
+ static inline void mp_hal_delay_us(mp_uint_t us) {
+     usleep(us);
+ }
+-#define mp_hal_ticks_cpu() 0
++#define mp_hal_ticks_cpu() mp_hal_ticks_us()
+
+ // This macro is used to implement PEP 475 to retry specified syscalls on EINTR
+ #define MP_HAL_RETRY_SYSCALL(ret, syscall, raise) { \
+diff --git a/py/reader.c b/py/reader.c
+index 8feb6d7..9e8f442 100644
+--- a/py/reader.c
++++ b/py/reader.c
+@@ -103,7 +103,10 @@ static mp_uint_t mp_reader_posix_readbyte(void *data) {
+             MP_THREAD_GIL_EXIT();
+             int n = read(reader->fd, reader->buf, sizeof(reader->buf));
+             MP_THREAD_GIL_ENTER();
+-            if (n <= 0) {
++            if (n < 0) {
++                mp_raise_OSError(errno);
++            }
++            if (n == 0) {
+                 reader->len = 0;
+                 return MP_READER_EOF;
+             }

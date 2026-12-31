@@ -1,0 +1,23 @@
+M44c CPU idle comparison
+
+This image has two entries in the boot menu. M44c HLT baseline is the
+default. M44c MWAIT experiment enables the P16-specific idle request.
+Both use the same kernel, scheduler timer, and data volume.
+
+Start with the HLT entry. Let the desktop settle, unplug AC, and record
+the brightness and starting charge. Turn off Lock on lid close in
+Control Panel > Power. At Terminal run:
+
+  shell ~/m44c/attribute hlt-lid-1
+
+Close the lid within 30 seconds and leave it closed for at least
+3 minutes. Reopen it and keep the start and stop files in hlt-lid-1.
+
+Recharge to the same starting range. Reboot and choose MWAIT during
+the 8-second boot menu. Repeat with the same setup and a new name:
+
+  shell ~/m44c/attribute mwait-lid-1
+
+Both snapshots include mwait_cpus and mwait_entries. A zero CPU count
+means the kernel used HLT. Successful trials should also preserve a
+working clock, input, brightness, lid behavior, and orderly shutdown.

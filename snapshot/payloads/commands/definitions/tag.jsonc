@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "default": "tag",
+  "commands": [
+    {
+      "id": "tag",
+      "summary": "Manage stable local tags and their membership",
+      "kind": "program",
+      "parser": "generated",
+      "aliases": [],
+      "arguments": [
+        {
+          "id": "operation",
+          "metavar": "OPERATION",
+          "summary": "add, remove, show, assign, or unassign",
+          "type": "string",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "id": "tag",
+          "metavar": "TAG",
+          "summary": "Local tag name",
+          "type": "string",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "id": "user",
+          "metavar": "USER",
+          "summary": "Login name for a membership edit",
+          "type": "string",
+          "min": 0,
+          "max": 1
+        }
+      ],
+      "options": [],
+      "constraints": [],
+      "subcommands": [],
+      "prose": [
+        {
+          "heading": "NOTES",
+          "path": "tag.md"
+        }
+      ],
+      "policy": {
+        "option_mode": "leading",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": false
+      }
+    }
+  ]
+}

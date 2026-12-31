@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "default": "appearance",
+  "commands": [
+    {
+      "id": "appearance",
+      "summary": "Set desktop background, launcher and interface font",
+      "kind": "program",
+      "parser": "documentation-only",
+      "aliases": [],
+      "arguments": [],
+      "options": [],
+      "constraints": [],
+      "subcommands": [],
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "appearance.md"
+        }
+      ],
+      "policy": {
+        "option_mode": "leading",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": false
+      }
+    }
+  ]
+}

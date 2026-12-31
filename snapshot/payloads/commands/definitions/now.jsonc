@@ -1,0 +1,30 @@
+// Gultall command definition, version 1.
+{
+  "version": 1,
+  "default": "now",
+  "commands": [
+    {
+      "id": "now",
+      "summary": "Print the current system local time",
+      "kind": "program",
+      "parser": "generated",
+      "aliases": [],
+      "arguments": [],
+      "options": [],
+      "constraints": [],
+      "subcommands": [],
+      "prose": [
+        {
+          "heading": "NOTES",
+          "path": "now.md"
+        }
+      ],
+      "policy": {
+        "option_mode": "leading",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": false
+      }
+    }
+  ]
+}

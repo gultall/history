@@ -1,0 +1,19 @@
+M44c hardware power experiment
+
+Sign in and let startup settle for five minutes. Unplug AC. Keep the
+same brightness, boot device and peripherals for both runs. Turn off
+Lock on lid close in Control Panel > Power.
+
+Panel lit:
+  shell ~/m44c/attribute hardware-lit-1
+
+Panel blanked while awake:
+  shell ~/m44c/attribute hardware-lid-1
+Close the lid during the opening 30 seconds and keep it closed for
+at least 3 minutes. Then reopen it.
+
+Each run takes two readings roughly 120 seconds apart. Leave the
+machine alone during the run. Retain start and stop in each named
+folder after Terminal prints "Trial saved". Use a fresh name for a
+repeat. The extra report records CPU package idle residency and energy,
+the PCI graphics power states, and DG2 energy when the counter is available.

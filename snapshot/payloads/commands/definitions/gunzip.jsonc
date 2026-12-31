@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "gunzip",
+  "commands": [
+    {
+      "id": "gunzip",
+      "summary": "Decompress gzip streams",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "gunzip.md"
+        }
+      ]
+    }
+  ]
+}

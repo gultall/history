@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M43 · Control Panel studies</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#008080;color:#f6f8fc;font:15px/1.45 "DejaVu Sans",sans-serif;accent-color:#449eff}
+header,footer,.bar,.row,nav,aside a{display:flex;align-items:center;gap:10px}
+header,footer{background:#171f29;padding:8px 16px}header{font-size:13px;color:#c1d1e4}a{color:#cee5ff;text-decoration:none}header a,.btn,select,input:not([type=checkbox]){font:inherit;padding:5px 12px;background:#374353;color:white;border:1px solid;border-color:#718095 #111721 #111721 #718095}
+a:hover,.btn:hover,.on,.tabs a.on,header a.on{background:#225e98;outline:1px solid #75baff}
+main{display:grid;place-items:center;min-height:calc(100vh - 104px);padding:22px}
+article{width:min(760px,94vw);background:#252e39;padding:4px;border:2px outset #657485;box-shadow:6px 9px 20px #001a2466}
+.bar{background:linear-gradient(90deg,#0c4486,#216bb1);padding:4px 7px;font-weight:bold}
+.bar a,.bar span{color:white;text-align:center;width:26px;border:1px outset #8caac7;background:#334d6d}.bar a{background:#993e38}
+b:first-child,.grow{margin-right:auto}img{width:42px;height:42px;object-fit:contain}footer img,aside img,.bar img{width:24px;height:24px}
+section{padding:16px 22px;flex:1;min-width:0}h2{font-size:16px;color:#a5d1ff;margin:0 0 8px;border-bottom:1px solid #526173;padding-bottom:5px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+.grid a{padding:10px 4px;text-align:center;color:white}.grid img,.grid small{display:block;margin:auto}small,p{color:#c0cddd;font-size:14px}p{margin:9px 0}
+nav{margin:12px 0 0;justify-content:flex-end;border-top:1px solid #506070;padding-top:12px}.btn{min-width:84px;text-align:center;display:inline-block}
+fieldset{border:1px solid #586779;padding:14px 18px;margin:14px 0}legend{color:#a5d1ff;padding:0 7px}
+.row,label{margin:9px 0;flex-wrap:wrap}label{display:block}input[type=checkbox]{width:16px;height:16px;vertical-align:middle;margin-right:10px}
+select,input:not([type=checkbox]){background:#141d27;border:1px inset #647283;max-width:100%}
+.tabs{display:flex;margin:14px 0;gap:3px}.tabs a,aside a{padding:7px 10px;background:#344051;color:white}
+aside{background:#18212c;min-width:212px;padding:10px}aside a{margin-bottom:5px;font-size:14px}
+footer{border-top:2px solid #637283;height:52px}footer small{text-align:right;font-size:12px}.wide{width:min(988px,96vw)}.scope{color:#acd4ff;font-size:14px}
+@media(max-width:720px){.grid{grid-template-columns:1fr 1fr}aside{display:none}header,footer{flex-wrap:wrap;height:auto}section{padding:10px}}
+
+dl{display:grid;grid-template-columns:36% auto;gap:10px}
+dt{color:#bdd6ee}dd{margin:0}
+input[type=range]{width:235px;padding:0}
+.sample{padding:14px;background:#151e29;border:1px inset #687887}
+.wall{width:230px;height:125px;background:url(../../config/wallpapers/granite-lake.jpg) center/cover;border:4px ridge #7d91a7}
+</style>
+<header><b>GULTALL　 /　 M43 study</b><a href="#base">M43a</a><a href="#home">Full panel</a><a id="win">Windows</a><a id="unified">Sidebar</a> Navigation demo · sample data</header>
+<main></main><footer></footer>
+<script>
+const evidence='../../qualification/evidence/'
+const date=evidence+'m40b/clock-settings/'
+const items=[
+['appearance','Appearance','Wallpaper and Menu','appearance'],
+['files','File Associations','File types and default apps','folder',evidence+'m40e/configurable/association-selected.png'],
+['time','Date and Time Settings','Clock, date and time zone','clock'],
+['fonts','Font Viewer','Browse installed fonts','font-viewer',evidence+'m36d-three-panes/font-viewer.png'],
+['keyboard','Keyboard','Key repeat and delay','keyboard'],
+['mouse','Mouse','Buttons, motion and scrolling','mouse'],
+['system','System','Computer and hardware','desktop-filesystem'],
+['login','Automatic Login','Sign-in at startup','key'],
+['users','User Manager','Accounts, passwords and tags','user-manager','../Gultall%20User%20Manager%201.png']]
+const icon=name=>['clock','key','keyboard','mouse'].includes(name)?'<img alt="" src="'+name+'.svg">':'<img alt="" src="../../config/icons/'+name+'.png">'
+const check=(name,on=true)=>'<label><input type="checkbox" '+(on?'checked':'')+'>'+name+'</label>'
+const select=(...values)=>'<select>'+values.map(v=>'<option>'+v+'</option>').join('')+'</select>'
+const group=(title,body)=>'<fieldset><legend>'+title+'</legend>'+body+'</fieldset>'
+const row=(...parts)=>'<div class="row">'+parts.join('')+'</div>'
+const button=text=>'<span class="btn">'+text+'</span>'
+function render(){
+const [key='home',tab='0',mode='win']=location.hash.slice(1).split('/')
+const unified=mode==='unified', url=(k,t=0,m=mode)=>'#'+k+'/'+t+'/'+m
+const item=items.find(i=>i[0]===key && !i[4]),title=item?item[1]:'Control Panel'
+for(const m of ['win','unified']){
+const link=document.getElementById(m)
+link.href=url(key,tab,m)
+link.className=m===mode?'on':''
+}
+const base=key==='base'||mode==='base'
+if(base) items[2][2]='Date and taskbar clock'
+const home=base?'base':'home'
+const target=([id,,,,path])=>{
+  if(base && id==='appearance') return evidence+'m36g/appearance.png'
+  if(base && id==='time') return date+'date-time-settings.png'
+  return path||url(id,id==='time'?2:0,base?'base':mode)
+}
+const grid=list=>'<div class="grid">'+list.map(entry=>'<a href="'+target(entry)+'">'+icon(entry[3])+'<b>'+entry[1]+'</b><small>'+entry[2]+'</small></a>').join('')+'</div>'
+const tabs=(...labels)=>'<div class="tabs">'+labels.map((label,i)=>
+  '<a class="'+(i==tab?'on':'')+'" href="'+url(key,i)+'">'+label+'</a>').join('')+'</div>'
+const info=rows=>'<dl>'+rows.map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')+'</dl>'
+const scale=(label,low,high,value,detail)=>row('<b style="width:145px">'+label+'</b>',low,
+  '<input aria-label="'+label+'" type="range" value="'+value+'">',high,'<small>'+detail+'</small>')
+const views={
+base:'<h2>Desktop and files</h2>'+grid([items[0],items[1],items[3]])+
+  '<h2>Clock and accounts</h2>'+grid([items[2],items[7],items[8]]),
+home:'<h2>Desktop and files</h2>'+grid([items[0],items[1],items[3]])+
+  '<h2>Input and hardware</h2>'+grid(items.slice(4,7))+
+  '<h2>Clock and accounts</h2>'+grid([items[2],items[7],items[8]]),
+system:tabs('General','Computer','Hardware','Advanced')+[
+  group('Operating system',row(icon('appearance'),'<strong style="font-size:24px">Gultall</strong>')+
+    info([['Release','M43b'],['Build','Development'],['Architecture','x86_64'],['Uptime','2 hours, 14 minutes']])),
+  group('Computer',info([['Manufacturer','QEMU'],['Model','Standard PC (Q35)'],['Processor','QEMU Virtual CPU'],['Online CPUs','4'],['Memory','4 GiB'],['Firmware version','Unavailable']])),
+  group('Detected hardware',info([['Storage','VirtIO block device'],['Graphics','Virtual display adapter'],['Keyboard','PS/2 keyboard'],['Pointer','PS/2 mouse'],['Other controllers','Unavailable']])),
+  group('Resource Monitor',row(icon('resource-monitor'),'View live CPU, memory and process activity.',button('Open Resource Monitor')))
+][tab],
+keyboard:group('Key repeat',check('Repeat keys while held')+
+  scale('Repeat delay','Long','Short',65,'400 ms')+scale('Repeat rate','Slow','Fast',70,'35 ms interval'))+
+  group('Test repeat','<p>Hold down a key to check the delay and speed.</p><input aria-label="Test repeat" size="44" value="aaaaaaaaaaaa">'),
+mouse:group('Buttons',row('Primary button',select('Left','Right'))+
+  scale('Double-click','Slow','Fast',50,'500 ms')+row(icon('folder'),'Double-click the folder to test the interval.'))+
+  group('Motion and scrolling',scale('Pointer speed','Slow','Fast',50,'1×')+
+  check('Accelerate the pointer during fast movements',false)+check('Natural vertical scrolling on the touchpad',false)),
+appearance:tabs('Background','Launcher','Fonts','Desktop')+[
+  group('Wallpaper',row('<div class="wall"></div>','<div>'+row(select('Granite Lake','Solid color','Painted Desert'),button('Browse…'))+
+    row('Position',select('Stretch','Center','Tile'))+row('Fallback color',button('#008080'))+'</div>')),
+  group('Menu button',row('Label','<input value="Menu">')+row('Icon',icon('appearance'),button('Choose icon…'))),
+  group('Interface',row(select('Source Sans 3','Inter','Noto Sans','Liberation Sans'),button('Browse…'),button('Use inherited'))+
+    '<div class="sample">The quick brown fox jumps over the lazy dog.</div>')+
+  group('Default monospace',row(select('JetBrains Mono NL','DejaVu Sans Mono'),button('Browse…'),button('Use inherited'))+
+    '<div class="sample"><code>01   abcdef   Il1   O0   { }   [ ]</code></div>')+
+    '<p>Editor and Terminal use this face unless they have their own font selected.</p>',
+  group('Show on desktop',check('Trash')+check('Home')+check('Filesystem'))+
+    '<p>Hiding these icons preserves your files and custom shortcuts.</p>'
+][tab],
+time:'<div class="tabs"><a href="'+date+'date-time-settings.png">Date & Time</a><a href="'+date+'clock-preferences.png">Taskbar Clock</a><a class="on" href="#time/2/win">Time Zone</a></div>'+group('System time zone',row('Find','<input value="Phoenix" size="14">',select('America/Phoenix','America/Denver')))+group('Same instant · December 15, 2026','Current　 America/Denver　　 10:24 AM　 MST<br>Selected　America/Phoenix　 10:24 AM　 MST<p>In July, Phoenix will be one hour behind Denver.</p>')+'<p>Changes local time for everyone. The UTC clock stays at 17:24.</p>',
+login:group('At startup',check('Sign in automatically once per boot')+row('Ordinary account',select('alex','sam'))+'<p>After logout, the sign-in screen appears.</p>')+group('Physical access','Anyone who starts this computer can access the selected account. No password is stored.')+'<p>Only the owner or an authorized administrator can change this setting.</p>'}
+const personal=['keyboard','mouse','appearance'].includes(key)
+const close='<a class="btn" href="'+url(home,0,base?'win':mode)+'">'
+const actions=key==='system'?close+'Close</a>':
+  (personal?button('Restore inherited')+'<span class="grow"></span>':'')+
+  button('OK')+button('Apply')+close+'Cancel</a>'
+const content=item?'<div class="scope">'+(personal?'Personal · alex':'This computer')+
+  '</div>'+views[key]+'<nav>'+actions+'</nav>':views[home]
+const sidebar=unified?'<aside>'+items.filter(entry=>!base||!['mouse','keyboard','system'].includes(entry[0])).map(entry=>'<a class="'+(entry===item?'on':'')+'" href="'+target(entry)+'">'+icon(entry[3])+entry[1]+'</a>').join('')+'</aside>':''
+document.querySelector('main').innerHTML='<article class="'+(unified?'wide':'')+'"><div class="bar">'+icon(item?item[3]:'appearance')+'<b class="grow">'+(unified?'Settings　/　':'')+title+'</b><span>−</span><span>□</span><a href="'+url(home,0,base?'win':mode)+'">×</a></div><div style="display:flex">'+sidebar+'<section>'+content+'</section></div></article>'
+document.querySelector('footer').innerHTML=button('Menu')+icon('terminal')+icon('editor')+' │ <a class="btn" href="'+url(home,0,base?'win':mode)+'">'+(unified?'Settings':'Control Panel')+'</a>'+(!unified&&item?button(title):'')+'<small style="margin-left:auto">Tue, Dec 15, 2026<br>10:24 AM</small>'
+}
+onhashchange=render
+render()
+</script></html>

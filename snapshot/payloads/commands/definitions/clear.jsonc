@@ -1,0 +1,30 @@
+// Gultall command definition, version 1.
+{
+  "version": 1,
+  "default": "clear",
+  "commands": [
+    {
+      "id": "clear",
+      "summary": "Clear the console",
+      "kind": "program",
+      "parser": "generated",
+      "aliases": [],
+      "arguments": [],
+      "options": [],
+      "constraints": [],
+      "subcommands": [],
+      "prose": [
+        {
+          "heading": "NOTES",
+          "path": "clear.md"
+        }
+      ],
+      "policy": {
+        "option_mode": "leading",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": false
+      }
+    }
+  ]
+}

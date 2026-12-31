@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "qjs",
+  "commands": [
+    {
+      "id": "qjs",
+      "summary": "Run JavaScript programs with QuickJS",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "qjs.md"
+        }
+      ]
+    }
+  ]
+}

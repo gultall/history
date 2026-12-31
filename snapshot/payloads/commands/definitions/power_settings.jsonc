@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "power-settings",
+  "commands": [
+    {
+      "id": "power-settings",
+      "kind": "program",
+      "parser": "documentation-only",
+      "summary": "Set personal battery, brightness and lid preferences",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "power_settings.md"
+        }
+      ]
+    }
+  ]
+}

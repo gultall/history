@@ -1,0 +1,39 @@
+// Gultall command definition, version 1.
+{
+  "version": 1,
+  "default": "stat",
+  "commands": [
+    {
+      "id": "stat",
+      "summary": "Print filesystem metadata",
+      "kind": "program",
+      "parser": "generated",
+      "aliases": [],
+      "arguments": [
+        {
+          "id": "path",
+          "metavar": "PATH",
+          "summary": "path",
+          "type": "string",
+          "min": 1,
+          "max": null
+        }
+      ],
+      "options": [],
+      "constraints": [],
+      "subcommands": [],
+      "prose": [
+        {
+          "heading": "NOTES",
+          "path": "stat.md"
+        }
+      ],
+      "policy": {
+        "option_mode": "leading",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": false
+      }
+    }
+  ]
+}

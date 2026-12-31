@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "tr",
+  "commands": [
+    {
+      "id": "tr",
+      "summary": "Translate, delete or squeeze bytes",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "tr.md"
+        }
+      ]
+    }
+  ]
+}

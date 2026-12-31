@@ -1,0 +1,17 @@
+--- a/src/lua.c
++++ b/src/lua.c
+@@ -156,10 +156,14 @@
+   int base = lua_gettop(L) - narg;  /* function index */
+   lua_pushcfunction(L, msghandler);  /* push message handler */
+   lua_insert(L, base);  /* put it under function and args */
++#ifndef __gultall__
+   globalL = L;  /* to be available to 'laction' */
+   setsignal(SIGINT, laction);  /* set C-signal handler */
++#endif
+   status = lua_pcall(L, narg, nres, base);
++#ifndef __gultall__
+   setsignal(SIGINT, SIG_DFL); /* reset C-signal handler */
++#endif
+   lua_remove(L, base);  /* remove message handler from the stack */
+   return status;
+ }

@@ -1,0 +1,8 @@
+{
+  "version": 2,
+  "path": "/usr/libexec/crashd",
+  "args": [],
+  "wait": "respawn",
+  "restart_delay_ms": 1000,
+  "grants": [{"name": "crash-history-consumer"}]
+}

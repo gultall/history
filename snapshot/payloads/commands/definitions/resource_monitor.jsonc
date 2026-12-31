@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "default": "resource-monitor",
+  "commands": [
+    {
+      "id": "resource-monitor",
+      "kind": "program",
+      "summary": "Inspect live CPU, memory, processes, and disk activity",
+      "parser": "documentation-only",
+      "arguments": [],
+      "options": [],
+      "prose": [{"heading": "NOTES", "path": "resource_monitor.md"}]
+    }
+  ]
+}

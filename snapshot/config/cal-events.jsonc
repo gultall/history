@@ -1,0 +1,87 @@
+// Shipped historical, scientific, and computing anniversaries for `cal --events`.
+// Machine-wide additions: /data/etc/cal-events.jsonc
+// Per-user additions:     ~/etc/cal-events.jsonc
+{
+  "version": 1,
+  "events": [
+    // January
+    { "month": 1, "day": 1, "year": 1970, "text": "Unix epoch begins (00:00:00 UTC)" },
+    { "month": 1, "day": 1, "year": 1983, "text": "ARPANET switches to TCP/IP" },
+    { "month": 1, "day": 24, "year": 1984, "text": "Apple introduces the original Macintosh" },
+    { "month": 1, "day": 27, "year": 1880, "text": "Thomas Edison receives patent for the incandescent lamp" },
+    { "month": 1, "day": 31, "year": 1958, "text": "Explorer 1 becomes the first US satellite in orbit" },
+
+    // February
+    { "month": 2, "day": 14, "year": 1946, "text": "ENIAC is formally dedicated at the University of Pennsylvania" },
+    { "month": 2, "day": 18, "year": 1930, "text": "Clyde Tombaugh discovers Pluto" },
+    { "month": 2, "day": 20, "year": 1962, "text": "John Glenn orbits the Earth aboard Friendship 7" },
+    { "month": 2, "day": 28, "year": 1953, "text": "James Watson and Francis Crick determine the double-helix structure of DNA" },
+
+    // March
+    { "month": 3, "day": 10, "year": 1876, "text": "Alexander Graham Bell makes the first telephone call" },
+    { "month": 3, "day": 12, "year": 1989, "text": "Tim Berners-Lee submits the proposal for the World Wide Web" },
+    { "month": 3, "day": 14, "year": 1879, "text": "Albert Einstein is born in Ulm" },
+    { "month": 3, "day": 18, "year": 1965, "text": "Alexei Leonov performs the first spacewalk" },
+    { "month": 3, "day": 23, "year": 1912, "text": "Wernher von Braun is born" },
+
+    // April
+    { "month": 4, "day": 1, "year": 1976, "text": "Apple Computer Company is founded" },
+    { "month": 4, "day": 4, "year": 1975, "text": "Microsoft is founded in Albuquerque" },
+    { "month": 4, "day": 12, "year": 1961, "text": "Yuri Gagarin completes the first human orbital spaceflight" },
+    { "month": 4, "day": 12, "year": 1981, "text": "Space Shuttle Columbia launches on STS-1" },
+    { "month": 4, "day": 24, "year": 1990, "text": "Hubble Space Telescope is launched aboard Discovery" },
+    { "month": 4, "day": 30, "year": 1993, "text": "CERN places World Wide Web software in the public domain" },
+
+    // May
+    { "month": 5, "day": 1, "year": 1964, "text": "First BASIC program runs at Dartmouth College" },
+    { "month": 5, "day": 22, "year": 1973, "text": "Bob Metcalfe writes the memo describing Ethernet" },
+    { "month": 5, "day": 24, "year": 1844, "text": "Samuel Morse sends the first official telegraph message" },
+    { "month": 5, "day": 29, "year": 1953, "text": "Edmund Hillary and Tenzing Norgay reach the summit of Mount Everest" },
+
+    // June
+    { "month": 6, "day": 16, "year": 1963, "text": "Valentina Tereshkova becomes the first woman in space" },
+    { "month": 6, "day": 21, "year": 1948, "text": "Manchester Baby runs the first stored-program computer software" },
+    { "month": 6, "day": 23, "year": 1912, "text": "Alan Turing is born in London" },
+
+    // July
+    { "month": 7, "day": 4, "year": 1776, "text": "United States Declaration of Independence is adopted" },
+    { "month": 7, "day": 5, "year": 1687, "text": "Isaac Newton publishes Philosophiae Naturalis Principia Mathematica" },
+    { "month": 7, "day": 20, "year": 1969, "text": "Apollo 11 lands on the Moon" },
+    { "month": 7, "day": 20, "year": 1976, "text": "Viking 1 lands on Mars" },
+
+    // August
+    { "month": 8, "day": 6, "year": 1991, "text": "Tim Berners-Lee publishes the first World Wide Web site" },
+    { "month": 8, "day": 12, "year": 1981, "text": "IBM announces the IBM 5150 Personal Computer" },
+    { "month": 8, "day": 20, "year": 1977, "text": "Voyager 2 launches to explore the outer Solar System" },
+    { "month": 8, "day": 24, "year": 1995, "text": "Windows 95 is released" },
+    { "month": 8, "day": 25, "year": 1991, "text": "Linus Torvalds announces the Linux kernel on comp.os.minix" },
+
+    // September
+    { "month": 9, "day": 5, "year": 1977, "text": "Voyager 1 launches" },
+    { "month": 9, "day": 9, "year": 1947, "text": "A moth is logged as a computer bug in the Harvard Mark II" },
+    { "month": 9, "day": 14, "year": 2015, "text": "LIGO makes the first direct detection of gravitational waves" },
+    { "month": 9, "day": 27, "year": 1983, "text": "Richard Stallman announces the GNU Project" },
+
+    // October
+    { "month": 10, "day": 4, "year": 1957, "text": "Sputnik 1 becomes the first artificial Earth satellite" },
+    { "month": 10, "day": 14, "year": 1947, "text": "Chuck Yeager breaks the sound barrier in the Bell X-1" },
+    { "month": 10, "day": 29, "year": 1969, "text": "First host-to-host message is sent over ARPANET" },
+
+    // November
+    { "month": 11, "day": 2, "year": 2000, "text": "Expedition 1 begins continuous human presence on the International Space Station" },
+    { "month": 11, "day": 9, "year": 1989, "text": "Fall of the Berlin Wall" },
+    { "month": 11, "day": 15, "year": 1971, "text": "Intel releases the 4004 microprocessor" },
+    { "month": 11, "day": 20, "year": 1985, "text": "Microsoft releases Windows 1.0" },
+
+    // December
+    { "month": 12, "day": 5, "year": 1791, "text": "Wolfgang Amadeus Mozart dies in Vienna" },
+    { "month": 12, "day": 5, "year": 1933, "text": "21st Amendment ends Prohibition in the United States" },
+    { "month": 12, "day": 5, "year": 1969, "text": "ARPANET's initial four-node network is completed" },
+    { "month": 12, "day": 9, "year": 1906, "text": "Grace Hopper is born in New York City" },
+    { "month": 12, "day": 9, "year": 1968, "text": "Douglas Engelbart gives the Mother of All Demos" },
+    { "month": 12, "day": 10, "year": 1815, "text": "Ada Lovelace is born in London" },
+    { "month": 12, "day": 17, "year": 1903, "text": "Wright brothers achieve powered, controlled flight at Kitty Hawk" },
+    { "month": 12, "day": 23, "year": 1947, "text": "First working point-contact transistor is demonstrated at Bell Labs" },
+    { "month": 12, "day": 25, "year": 2021, "text": "James Webb Space Telescope launches from Kourou" }
+  ]
+}

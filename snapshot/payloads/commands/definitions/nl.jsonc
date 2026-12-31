@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "nl",
+  "commands": [
+    {
+      "id": "nl",
+      "summary": "Number input lines",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "nl.md"
+        }
+      ]
+    }
+  ]
+}

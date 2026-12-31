@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "fortune",
+  "commands": [
+    {
+      "id": "fortune",
+      "summary": "Print a fortune from the installed and local collections",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "fortune.md"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "history_budget_mib": 64,
+  "history_entries": 4,
+  "allow_command_like_pastes": false
+}

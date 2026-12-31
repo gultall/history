@@ -1,0 +1,6 @@
+{
+  "name": "Editor",
+  "executable": "/bin/editor",
+  "file_types": ["txt", "md", "markdown", "lua", "py", "js", "mjs"],
+  "mime_types": ["text/plain", "text/markdown", "text/x-lua", "text/x-python", "text/javascript"]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "PDF Viewer",
+  "executable": "/bin/pdf-viewer",
+  "file_types": ["pdf"],
+  "mime_types": ["application/pdf"]
+}

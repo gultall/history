@@ -1,0 +1,55 @@
+// Gultall command definition, version 1.
+{
+  "version": 1,
+  "default": "write",
+  "commands": [
+    {
+      "id": "write",
+      "summary": "Replace or append file contents",
+      "kind": "program",
+      "parser": "generated",
+      "aliases": [],
+      "arguments": [
+        {
+          "id": "path",
+          "metavar": "PATH",
+          "summary": "path",
+          "type": "string",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "id": "text",
+          "metavar": "TEXT",
+          "summary": "text",
+          "type": "string",
+          "min": 1,
+          "max": 1
+        }
+      ],
+      "options": [
+        {
+          "id": "append",
+          "long": "append",
+          "summary": "Append text at the end of the file",
+          "type": "flag",
+          "default": false
+        }
+      ],
+      "constraints": [],
+      "subcommands": [],
+      "prose": [
+        {
+          "heading": "NOTES",
+          "path": "write.md"
+        }
+      ],
+      "policy": {
+        "option_mode": "leading",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": false
+      }
+    }
+  ]
+}

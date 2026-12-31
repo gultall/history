@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "path": "/bin/shell",
+  "args": [
+    "shell"
+  ],
+  "scope": "maintenance",
+  "start": "maintenance",
+  "wait": "once",
+  "grants": [
+    {
+      "name": "default-console"
+    }
+  ]
+}

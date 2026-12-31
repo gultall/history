@@ -1,0 +1,17 @@
+{
+  "scopeName": "source.js",
+  "patterns": [
+    { "name": "comment.line", "match": "^#!.*|//.*" },
+    { "name": "comment.block", "begin": "/\\*", "end": "\\*/" },
+    { "name": "string.quoted", "begin": "(['\"])", "end": "\\1|$",
+      "patterns": [{ "name": "constant.character.escape", "match": "\\\\." }] },
+    { "name": "string.template", "begin": "\u0060", "end": "\u0060",
+      "patterns": [{ "name": "constant.character.escape", "match": "\\\\." }] },
+    { "match": "\\b(function|class)\\s+([\\w$]+)", "captures": {
+        "1": { "name": "keyword" }, "2": { "name": "entity.name" } } },
+    { "name": "keyword", "match": "\\b(as|async|await|break|case|catch|class|const|continue|debugger|default|delete|do|else|export|extends|finally|for|from|function|if|import|in|instanceof|let|new|of|return|static|super|switch|this|throw|try|typeof|var|void|while|with|yield)\\b|=>" },
+    { "name": "constant.language", "match": "\\b(true|false|null|undefined|NaN|Infinity)\\b" },
+    { "name": "constant.numeric", "match": "(?i:\\b(?:0x[\\da-f_]+|0b[01_]+|0o[0-7_]+)n?|(?<!\\w)(?:\\d[\\d_]*(?:\\.[\\d_]*)?|\\.\\d[\\d_]*)(?:e[+-]?[\\d_]+)?n?)" },
+    { "name": "support.function", "match": "\\b[\\w$]+(?=\\s*\\()" }
+  ]
+}

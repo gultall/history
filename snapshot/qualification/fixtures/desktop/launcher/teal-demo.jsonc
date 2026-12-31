@@ -1,0 +1,8 @@
+{
+  "name": "Teal Demo",
+  "executable": "/bin/surfacedemo",
+  "arguments": [
+    "teal"
+  ],
+  "icon": "/usr/images/launcher/teal-demo.png"
+}

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "uptime",
+  "commands": [
+    {
+      "id": "uptime",
+      "summary": "Display time since the kernel booted",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "uptime.md"
+        }
+      ]
+    }
+  ]
+}

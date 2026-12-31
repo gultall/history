@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "re2c",
+  "commands": [
+    {
+      "id": "re2c",
+      "summary": "Generate a scanner from regular expressions",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "re2c.md"
+        }
+      ]
+    }
+  ]
+}

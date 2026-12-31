@@ -1,0 +1,22 @@
+--- a/main.c
++++ b/main.c
+@@ -795,7 +795,9 @@
+ 	int fd;
+ 	const char *mark;
+ 
++#ifndef __gultall__
+ 	mode_t save_umask = umask(0177);
++#endif
+ 
+ 	if ((mark = strrchr(label, '_')) == NULL)
+ 	    mark = label + strlen(label);
+@@ -825,7 +827,9 @@
+ 	{
+ 	    FREE(name);
+ 	}
++#ifndef __gultall__
+ 	(void)umask(save_umask);
++#endif
+     }
+ #else
+     result = tmpfile();

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "ld.lld",
+  "commands": [
+    {
+      "id": "ld.lld",
+      "summary": "Link x86-64 ELF objects",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "ld.lld.md"
+        }
+      ]
+    }
+  ]
+}

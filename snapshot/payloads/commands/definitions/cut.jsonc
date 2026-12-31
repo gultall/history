@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "cut",
+  "commands": [
+    {
+      "id": "cut",
+      "summary": "Select parts of each input line",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "cut.md"
+        }
+      ]
+    }
+  ]
+}

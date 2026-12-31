@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "default": "stickers",
+  "commands": [
+    {
+      "id": "stickers",
+      "summary": "Make pictures with stickers and words",
+      "kind": "program",
+      "parser": "documentation-only",
+      "aliases": [],
+      "arguments": [],
+      "options": [],
+      "constraints": [],
+      "subcommands": [],
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "stickers.md"
+        }
+      ],
+      "policy": {
+        "option_mode": "leading",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": false
+      }
+    }
+  ]
+}

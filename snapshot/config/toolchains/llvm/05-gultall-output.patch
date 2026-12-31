@@ -1,0 +1,62 @@
+--- a/llvm/lib/Support/FileOutputBuffer.cpp
++++ b/llvm/lib/Support/FileOutputBuffer.cpp
+@@ -96,6 +96,30 @@
+     }
+ 
+     using namespace sys::fs;
++#ifdef __gultall__
++    // Native file-data mappings are read-only. Preserve the atomic output
++    // transaction and the requested mode even on the buffered output path.
++    file_status Existing;
++    auto Status = status(FinalPath, Existing);
++    if (Status && Status != errc::no_such_file_or_directory)
++      return errorCodeToError(Status);
++    if (Status || is_regular_file(Existing)) {
++      auto Temp = TempFile::create(FinalPath + ".tmp%%%%%%%", Mode & ~getUmask());
++      if (!Temp)
++        return Temp.takeError();
++      {
++        raw_fd_ostream OS(Temp->FD, /*shouldClose=*/false, /*unbuffered=*/true);
++        OS << StringRef(static_cast<const char *>(Buffer.base()), BufferSize);
++        if (auto EC = OS.error()) {
++          OS.clear_error();
++          return joinErrors(errorCodeToError(EC), Temp->discard());
++        }
++      }
++      if (auto EC = rename(Temp->TmpName, FinalPath))
++        return joinErrors(errorCodeToError(EC), Temp->discard());
++      return Temp->keep();
++    }
++#endif
+     int FD;
+     std::error_code EC;
+     if (auto EC =
+--- a/llvm/lib/Support/FileOutputBuffer.cpp
++++ b/llvm/lib/Support/FileOutputBuffer.cpp
+@@ -186,10 +186,14 @@
+   case fs::file_type::regular_file:
+   case fs::file_type::file_not_found:
+   case fs::file_type::status_error:
++#ifdef __gultall__
++    return createInMemoryBuffer(Path, Size, Mode);
++#else
+     if (Flags & F_mmap)
+       return createInMemoryBuffer(Path, Size, Mode);
+     else
+       return createOnDiskBuffer(Path, Size, Mode);
++#endif
+   default:
+     return createInMemoryBuffer(Path, Size, Mode);
+   }
+--- a/lld/ELF/Writer.cpp
++++ b/lld/ELF/Writer.cpp
+@@ -2929,7 +2929,9 @@
+     return;
+   }
+ 
++#ifndef __gultall__
+   unlinkAsync(ctx.arg.outputFile);
++#endif
+   unsigned flags = 0;
+   if (!ctx.arg.relocatable)
+     flags |= FileOutputBuffer::F_executable;

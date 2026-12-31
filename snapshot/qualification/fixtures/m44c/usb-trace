@@ -1,0 +1,4 @@
+mkdir "$HOME/m44c/$1" || exit 1
+sleep 10 && cat /sys/uptime_ns /sys/disk/*/stats > "$HOME/m44c/$1/start" && sleep 30 && cat /sys/uptime_ns /sys/disk/*/stats > "$HOME/m44c/$1/stop" || exit 1
+dmesg | grep M44C_IO > "$HOME/m44c/$1/trace"
+echo "Trace saved to $HOME/m44c/$1"

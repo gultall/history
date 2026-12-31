@@ -1,0 +1,77 @@
+// Gultall command definition, version 1.
+{
+  "version": 1,
+  "default": "quarantine",
+  "commands": [
+    {
+      "id": "quarantine",
+      "kind": "program",
+      "parser": "documentation-only",
+      "summary": "Inspect, set, or clear persistent ext4 quarantine marks",
+      "options": [
+        {
+          "id": "nofollow",
+          "long": "nofollow",
+          "type": "flag",
+          "summary": "Select the final symlink itself"
+        }
+      ],
+      "subcommands": [
+        {
+          "id": "list",
+          "parser": "documentation-only",
+          "summary": "Report quarantine state for each path",
+          "arguments": [
+            {
+              "id": "path",
+              "metavar": "PATH",
+              "summary": "Target pathname",
+              "type": "string",
+              "min": 1,
+              "max": null
+            }
+          ],
+          "options": []
+        },
+        {
+          "id": "on",
+          "parser": "documentation-only",
+          "summary": "Set the persistent quarantine mark on each path",
+          "arguments": [
+            {
+              "id": "path",
+              "metavar": "PATH",
+              "summary": "Target pathname",
+              "type": "string",
+              "min": 1,
+              "max": null
+            }
+          ],
+          "options": []
+        },
+        {
+          "id": "off",
+          "parser": "documentation-only",
+          "summary": "Clear the persistent quarantine mark on each path",
+          "arguments": [
+            {
+              "id": "path",
+              "metavar": "PATH",
+              "summary": "Target pathname",
+              "type": "string",
+              "min": 1,
+              "max": null
+            }
+          ],
+          "options": []
+        }
+      ],
+      "prose": [
+        {
+          "heading": "NOTES",
+          "path": "quarantine.md"
+        }
+      ]
+    }
+  ]
+}

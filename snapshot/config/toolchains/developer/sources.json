@@ -1,0 +1,11 @@
+{
+  "quickjs": ["https://bellard.org/quickjs/quickjs-2026-06-04.tar.xz", "b376e839b322978313d929fd20663b11ba58b75df5a46c126dd19ea2fa70ad2a", "quickjs-2026-06-04"],
+  "micropython": ["https://codeload.github.com/micropython/micropython/tar.gz/refs/tags/v1.26.1", "10600e844f02a8b448cf176df71031d2eb3d731097a809a963ce9c35cef3d613", "micropython-1.26.1"],
+  "samurai": ["https://github.com/michaelforney/samurai/releases/download/1.2/samurai-1.2.tar.gz", "3b8cf51548dfc49b7efe035e191ff5e1963ebc4fe8f6064a5eefc5343eaf78a5", "samurai-1.2"],
+  "lua": ["https://www.lua.org/ftp/lua-5.4.9.tar.gz", "2335b6c582a52654f94612bf10d2f4672805d05329aa6568b1d8cd9e5c6fb8e6", "lua-5.4.9"],
+  "re2c": ["https://github.com/skvadrik/re2c/releases/download/4.1/re2c-4.1.tar.xz", "cd7d9bbadb3f04f20da25e20e155655de57beef48e0807266938069f0e322e8b", "re2c-4.1"],
+  "byacc": ["https://invisible-island.net/archives/byacc/byacc-20260126.tgz", "b618c5fb44c2f5f048843db90f7d1b24f78f47b07913c8c7ba8c942d3eb24b00", "byacc-20260126"],
+  "lemon": ["https://sqlite.org/2026/sqlite-src-3550000.zip", "253298b330bb5c78035db3334610b7aad3f03f92f6079a667ab22d58e3c91a8f", "sqlite-src-3550000"],
+  "m4": ["https://ftp.gnu.org/gnu/m4/m4-1.4.20.tar.xz", "e236ea3a1ccf5f6c270b1c4bb60726f371fa49459a8eaaebc90b216b328daf2b", "m4-1.4.20"],
+  "flex": ["https://github.com/westes/flex/releases/download/v2.7.26/flex-2.7.26.tar.gz", "418b74589bac73cfedf49730422a8ec6bc20f68ff564e9e65aa9a8873f18f0bc", "flex-2.7.26"]
+}

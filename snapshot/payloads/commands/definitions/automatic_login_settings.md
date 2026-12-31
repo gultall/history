@@ -1,0 +1,1 @@
+Set the machine to Off or choose an eligible ordinary account. The owner or an authorized administrator can apply the selection. The change takes effect at the next restart. After logout, sign in manually.

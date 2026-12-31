@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "crash-report",
+  "commands": [
+    {
+      "id": "crash-report",
+      "summary": "Locate a fault in an exact debug build",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "crash-report.md"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "diff",
+  "commands": [
+    {
+      "id": "diff",
+      "summary": "Compare files line by line",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "diff.md"
+        }
+      ]
+    }
+  ]
+}

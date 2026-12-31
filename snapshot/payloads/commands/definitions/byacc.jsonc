@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "default": "byacc",
+  "commands": [
+    {
+      "id": "byacc",
+      "summary": "Generate a C parser with Berkeley Yacc",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "byacc.md"
+        }
+      ],
+      "aliases": [
+        "yacc"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "tree",
+  "commands": [
+    {
+      "id": "tree",
+      "summary": "Display the hierarchy under a directory",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "tree.md"
+        }
+      ]
+    }
+  ]
+}

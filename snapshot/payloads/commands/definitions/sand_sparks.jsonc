@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "default": "sand-sparks",
+  "commands": [
+    {
+      "id": "sand-sparks",
+      "summary": "Paint materials and set off chain reactions",
+      "kind": "program",
+      "parser": "documentation-only",
+      "aliases": [],
+      "arguments": [
+        {
+          "id": "path",
+          "metavar": "PATH",
+          "type": "string",
+          "min": 0,
+          "max": 1,
+          "summary": "Sand & Sparks world file to open"
+        }
+      ],
+      "options": [],
+      "constraints": [],
+      "subcommands": [],
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "sand-sparks.md"
+        }
+      ],
+      "policy": {
+        "option_mode": "leading",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": false
+      }
+    }
+  ]
+}

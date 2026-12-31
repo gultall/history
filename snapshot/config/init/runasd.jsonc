@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "path": "/usr/libexec/runasd",
+  "args": [],
+  "scope": "login",
+  "start": "login",
+  "wait": "respawn",
+  "grants": [
+    {
+      "name": "runas-broker"
+    }
+  ]
+}

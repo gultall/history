@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "fold",
+  "commands": [
+    {
+      "id": "fold",
+      "summary": "Wrap input lines at a selected width",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "fold.md"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "tee",
+  "commands": [
+    {
+      "id": "tee",
+      "summary": "Copy standard input to files and standard output",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "tee.md"
+        }
+      ]
+    }
+  ]
+}

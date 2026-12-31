@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "desktop": "client",
+  "start": "after-startup",
+  "path": "/bin/surfacedemo",
+  "args": ["surfacedemo", "teal"],
+  "wait": "respawn",
+  "grants": [{"name": "session", "operations": ["lookup"]}]
+}

@@ -1,0 +1,7 @@
+mkdir "$HOME/m44c/$1" || exit 1
+cat /sys/m44c-power-profile > "$HOME/m44c/$1/profile" || exit 1
+sleep 8 && cp "$HOME/m44c/workload" "$HOME/m44c/$1/copy" || exit 1
+sleep 8 && cmp "$HOME/m44c/workload" "$HOME/m44c/$1/copy" || exit 1
+cat /sys/power-attribution > "$HOME/m44c/$1/attribution" || exit 1
+dmesg > "$HOME/m44c/$1/log" || exit 1
+echo "Power smoke passed. Results saved to $HOME/m44c/$1"

@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "default": "sha256sum",
+  "commands": [
+    {
+      "id": "sha256sum",
+      "summary": "Print or verify SHA-256 digests",
+      "kind": "program",
+      "parser": "generated",
+      "aliases": [],
+      "arguments": [
+        {
+          "id": "file",
+          "metavar": "FILE",
+          "summary": "File",
+          "type": "string",
+          "min": 0,
+          "max": null
+        }
+      ],
+      "options": [
+        {
+          "id": "brief",
+          "short": "b",
+          "summary": "Omit filenames",
+          "type": "flag",
+          "default": false,
+          "repeatable": false
+        },
+        {
+          "id": "check",
+          "short": "c",
+          "summary": "Verify digest and filename lines in each input",
+          "type": "flag",
+          "default": false,
+          "repeatable": false
+        },
+        {
+          "id": "status",
+          "short": "s",
+          "summary": "Suppress individual manifest results",
+          "type": "flag",
+          "default": false,
+          "repeatable": false
+        }
+      ],
+      "constraints": [],
+      "subcommands": [],
+      "prose": [
+        {
+          "heading": "NOTES",
+          "path": "sha256sum.md"
+        }
+      ],
+      "policy": {
+        "option_mode": "intermixed",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": true
+      }
+    }
+  ]
+}

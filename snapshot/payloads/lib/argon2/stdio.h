@@ -1,0 +1,1 @@
+/* The reference core includes stdio for optional GENKAT diagnostics. */

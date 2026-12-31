@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "automatic-login-settings",
+  "commands": [
+    {
+      "id": "automatic-login-settings",
+      "kind": "program",
+      "parser": "documentation-only",
+      "summary": "Configure automatic login on an installed workstation",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "automatic_login_settings.md"
+        }
+      ]
+    }
+  ]
+}

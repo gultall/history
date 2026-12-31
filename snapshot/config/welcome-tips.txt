@@ -1,0 +1,5 @@
+Open Terminal from the Menu to work with files and run commands.
+Use the Up and Down arrow keys in Terminal to recall earlier commands.
+Type man followed by a command name to read its manual.
+Open Editor from the Menu to create or edit a text file.
+Choose Log out from the Menu to return to the sign-in screen.

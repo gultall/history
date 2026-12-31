@@ -1,0 +1,49 @@
+// Gultall command definition, version 1.
+{
+  "version": 1,
+  "default": "tail",
+  "commands": [
+    {
+      "id": "tail",
+      "summary": "Print the last lines of files",
+      "kind": "program",
+      "parser": "generated",
+      "aliases": [],
+      "arguments": [
+        {
+          "id": "file",
+          "metavar": "FILE",
+          "summary": "file",
+          "type": "string",
+          "min": 1,
+          "max": null
+        }
+      ],
+      "options": [
+        {
+          "id": "lines",
+          "short": "n",
+          "type": "u64",
+          "metavar": "N",
+          "summary": "Number of lines",
+          "default": 10,
+          "repeatable": false
+        }
+      ],
+      "constraints": [],
+      "subcommands": [],
+      "prose": [
+        {
+          "heading": "NOTES",
+          "path": "tail.md"
+        }
+      ],
+      "policy": {
+        "option_mode": "leading",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": false
+      }
+    }
+  ]
+}

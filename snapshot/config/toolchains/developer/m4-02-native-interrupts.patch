@@ -1,0 +1,18 @@
+--- a/src/m4.c
++++ b/src/m4.c
+@@ -435,6 +435,7 @@
+   include_init ();
+   debug_init ();
+ 
++#ifndef __gultall__
+   /* Stack overflow and program error handling.  Ignore failure to
+      install a handler, since this is merely for improved output on
+      crash, and we should never crash ;).  We install SIGBUS and
+@@ -478,6 +479,7 @@
+       }
+   }
+ #endif /* DEBUG_STKOVF */
++#endif /* !__gultall__ */
+ 
+   /* First, we decode the arguments, to size up tables and stuff.  */
+   head = tail = NULL;

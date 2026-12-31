@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "desktop": "compositor",
+  "start": "after-startup",
+  "path": "/bin/compositor",
+  "args": [
+    "compositor"
+  ],
+  "wait": "respawn",
+  "restart_limit": 1,
+  "grants": [],
+  "scope": "login"
+}

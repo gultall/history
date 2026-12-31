@@ -1,0 +1,12 @@
+M44c idle storage trace
+
+Open Terminal and run:
+
+  shell ~/m44c/usb-trace usb-idle-1
+
+Leave the desktop alone until Terminal reports the files are saved.
+The trace runs for 30 seconds after a 10-second settling interval.
+The folder ~/m44c/usb-idle-1 contains start, stop, and trace.
+
+Use a different folder name for a repeat. This image records block I/O
+for diagnosis. Use the regular trial image for power comparisons.

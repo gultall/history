@@ -1,0 +1,12 @@
+--- a/main.c
++++ b/main.c
+@@ -912,7 +912,9 @@
+     RRexpect = -1;
+     exit_code = EXIT_SUCCESS;
+ 
++#ifndef __gultall__
+     set_signals();
++#endif
+     getargs(argc, argv);
+     open_files();
+     reader();

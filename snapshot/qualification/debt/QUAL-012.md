@@ -1,0 +1,7 @@
+# QUAL-012 — Combined M36i and M36j ThinkPad graphics qualification
+
+**Closed after independent review of the physical captures.** The founder exercised all three transports on the ThinkPad P16 Gen 2 using AC power and the built-in trackpad. All 714 timed edits matched a successful GOP output. Paint Undo, Editor and Terminal behaved as expected. The screenshot shows the foreground command and output alongside Scopa. [Review and measurements](../../MILESTONE_REVIEW.md#2-independent-validation) · [Physical evidence](../evidence/m36j-review/physical)
+
+**Original gate.** The founder authorized QEMU-only qualification for M36i and will validate M36i and M36j together on the designated ThinkPad P16 Gen 2. KVM supplies installed-system coverage on two display paths. Physical pointer delivery, firmware framebuffer performance and responsiveness under mixed load still need measurement on that machine.
+
+On the ThinkPad, exercise idle and rapid Paint strokes, a large opened canvas and whole-edit Undo. Observe Scopa animation while typing in the foreground Terminal. Record the active display mode, backend completion source, delivered and matched cumulative inputs, distinct completed frames and p50/p95. Verify the copied path as well as the shared-path comparisons required by M36j. Close after independent review of the combined physical evidence. [Paint and shared surfaces](../../milestones/36/36i.md)

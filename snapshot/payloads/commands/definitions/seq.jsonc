@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "seq",
+  "commands": [
+    {
+      "id": "seq",
+      "summary": "Print an ascending or descending numeric sequence",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "seq.md"
+        }
+      ]
+    }
+  ]
+}

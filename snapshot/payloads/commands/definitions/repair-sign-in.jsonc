@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "default": "repair-sign-in",
+  "commands": [
+    {
+      "id": "repair-sign-in",
+      "summary": "Restore the default sign-in display",
+      "kind": "program",
+      "parser": "generated",
+      "policy": {"option_mode":"leading","double_dash":"terminator","unknown_option":"error","short_clusters":false},
+      "arguments": [],
+      "prose": [{"heading":"AUTHORIZATION","path":"repair-sign-in.md"}]
+    }
+  ]
+}

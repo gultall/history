@@ -1,0 +1,1 @@
+shell "$HOME/m44c/snapshot" && cat /sys/power-attribution && cat /sys/m44c-power-profile

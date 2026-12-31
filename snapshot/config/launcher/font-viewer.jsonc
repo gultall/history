@@ -1,0 +1,6 @@
+{
+  "name": "Font Viewer",
+  "executable": "/bin/font-viewer",
+  "file_types": ["ttf"],
+  "mime_types": ["font/ttf"]
+}

@@ -1,0 +1,8 @@
+#include "shell.h"
+int builtin_help(shell_state *state,const expanded_command *c) {
+    (void)state;
+    int i=builtin_operands(c);
+    if(i<0||(uint64_t)i!=argument_count(c))return usage("help [--]");
+    text("Gultall shell: one command per line, words separated by spaces or tabs.\nSingle/double quotes and backslash preserve spaces and empty words.\n$? expands the preceding status except in single quotes or when escaped.\nNAME=value sets local variables; export NAME[=value] exports; unset NAME removes.\n$NAME and ${NAME} expand; unquoted values split on space/tab/newline.\nTemporary NAME=value command assignments apply only in that command scope.\nprintenv [NAME...] shows the child environment. Pipes/redirection/substitution are unsupported.\nBuiltins: cd [directory] (default HOME or /), help, exit [0..255], export, unset, remount-root, shutdown, reboot.\nAn unquoted leading ~ or ~/ uses HOME.\nBare commands search PATH (normally /bin:/usr/local/bin); a slash selects an absolute or cwd-relative path.\nUnset PATH searches nowhere; empty components select cwd. Builtins take precedence.\nUse ls /bin to discover utilities. Utilities report usage on invalid arguments.\nOption-parsing commands accept --; echo treats -- as text.\nFile operands are required; standard input and pipelines arrive later.\nCtrl+D exits on an empty line; on a nonempty line it has no effect.\nInput echoes as typed; Backspace visibly erases pending text.\nUp/Down navigate session history; Down past newest restores your draft.\nEscape clears input and leaves history navigation. History is not persistent.\n");
+    return finish(0);
+}

@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "default": "cksum",
+  "commands": [
+    {
+      "id": "cksum",
+      "summary": "Print CRC and byte count for each input",
+      "kind": "program",
+      "parser": "generated",
+      "aliases": [],
+      "arguments": [
+        {
+          "id": "file",
+          "metavar": "FILE",
+          "summary": "File",
+          "type": "string",
+          "min": 0,
+          "max": null
+        }
+      ],
+      "options": [
+        {
+          "id": "hex",
+          "short": "H",
+          "summary": "Print checksum in hexadecimal",
+          "type": "flag",
+          "default": false,
+          "repeatable": false
+        },
+        {
+          "id": "no-invert",
+          "short": "I",
+          "summary": "Skip final inversion",
+          "type": "flag",
+          "default": false,
+          "repeatable": false
+        },
+        {
+          "id": "preinvert",
+          "short": "P",
+          "summary": "Start with an inverted checksum",
+          "type": "flag",
+          "default": false,
+          "repeatable": false
+        },
+        {
+          "id": "little",
+          "short": "L",
+          "summary": "Use little-endian CRC",
+          "type": "flag",
+          "default": false,
+          "repeatable": false
+        },
+        {
+          "id": "no-length",
+          "short": "N",
+          "summary": "Omit input length",
+          "type": "flag",
+          "default": false,
+          "repeatable": false
+        }
+      ],
+      "constraints": [],
+      "subcommands": [],
+      "prose": [
+        {
+          "heading": "NOTES",
+          "path": "cksum.md"
+        }
+      ],
+      "policy": {
+        "option_mode": "intermixed",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": true
+      }
+    }
+  ]
+}

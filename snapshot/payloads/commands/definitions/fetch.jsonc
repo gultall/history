@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "default": "fetch",
+  "commands": [
+    {
+      "id": "fetch",
+      "kind": "program",
+      "summary": "Show the running system and hardware",
+      "parser": "documentation-only",
+      "arguments": [],
+      "options": [],
+      "prose": [{"heading": "NOTES", "path": "fetch.md"}]
+    }
+  ]
+}

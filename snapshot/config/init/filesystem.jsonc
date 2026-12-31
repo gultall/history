@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "startup": "completed",
+  "path": "/bin/filesystem",
+  "args": [
+    "filesystem"
+  ],
+  "wait": "fatal_nonzero",
+  "grants": []
+}

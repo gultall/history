@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "patch",
+  "commands": [
+    {
+      "id": "patch",
+      "summary": "Apply unified text differences",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "patch.md"
+        }
+      ]
+    }
+  ]
+}

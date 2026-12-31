@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "default": "paint",
+  "commands": [
+    {
+      "id": "paint",
+      "summary": "Draw and edit PNG images",
+      "kind": "program",
+      "parser": "documentation-only",
+      "aliases": [],
+      "arguments": [
+        {"id": "path", "metavar": "PATH", "type": "string", "min": 0, "max": 1,
+         "summary": "PNG file to open"}
+      ],
+      "options": [],
+      "constraints": [],
+      "subcommands": [],
+      "prose": [{"heading": "DESCRIPTION", "path": "paint.md"}],
+      "policy": {
+        "option_mode": "leading",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "default": "calculator",
+  "commands": [
+    {
+      "id": "calculator",
+      "summary": "Evaluate basic, scientific and programmer expressions",
+      "kind": "program",
+      "parser": "documentation-only",
+      "aliases": [],
+      "arguments": [],
+      "options": [],
+      "constraints": [],
+      "subcommands": [],
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "calculator.md"
+        }
+      ],
+      "policy": {
+        "option_mode": "leading",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": false
+      }
+    }
+  ]
+}

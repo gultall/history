@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "default": "sunday-drive",
+  "commands": [
+    {
+      "id": "sunday-drive",
+      "summary": "Drive and build on a toy traffic table",
+      "kind": "program",
+      "parser": "documentation-only",
+      "aliases": [],
+      "arguments": [
+        {"id": "path", "metavar": "PATH", "type": "string", "min": 0, "max": 1,
+         "summary": "World file to open"}
+      ],
+      "options": [],
+      "constraints": [],
+      "subcommands": [],
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "sunday-drive.md"
+        }
+      ],
+      "policy": {
+        "option_mode": "leading",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": false
+      }
+    }
+  ]
+}

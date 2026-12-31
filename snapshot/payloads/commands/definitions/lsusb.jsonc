@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "default": "lsusb",
+  "commands": [
+    {
+      "id": "lsusb",
+      "kind": "program",
+      "summary": "List devices connected to the native USB host",
+      "parser": "documentation-only",
+      "options": [
+        {"id": "help", "short": "h", "long": "help", "type": "flag", "summary": "Print usage and exit"}
+      ],
+      "prose": [{"heading": "DESCRIPTION", "path": "lsusb.md"}]
+    }
+  ]
+}

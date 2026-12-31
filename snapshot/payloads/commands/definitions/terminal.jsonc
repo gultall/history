@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "default": "terminal",
+  "commands": [
+    {
+      "id": "terminal",
+      "summary": "Open the graphical shell terminal",
+      "kind": "program",
+      "parser": "documentation-only",
+      "aliases": [],
+      "arguments": [
+        {"id": "path", "metavar": "PATH", "type": "string", "min": 0, "max": null,
+         "summary": "Initial working directory, or program and arguments with --run"}
+      ],
+      "options": [
+        {"id": "run", "long": "run", "type": "string", "metavar": "DIRECTORY",
+         "summary": "Start PROGRAM with literal arguments before the first prompt"}
+      ],
+      "constraints": [],
+      "subcommands": [],
+      "prose": [{"heading": "DESCRIPTION", "path": "terminal.md"}],
+      "policy": {
+        "option_mode": "leading",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": false
+      }
+    }
+  ]
+}

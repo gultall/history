@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "expr",
+  "commands": [
+    {
+      "id": "expr",
+      "summary": "Evaluate an expression",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "expr.md"
+        }
+      ]
+    }
+  ]
+}

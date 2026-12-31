@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "natural_scroll": false
+  // Set "font" to an absolute font path to override the shared UI default.
+}

@@ -1,0 +1,30 @@
+// Gultall command definition, version 1.
+{
+  "version": 1,
+  "default": "pointerdemo",
+  "commands": [
+    {
+      "id": "pointerdemo",
+      "summary": "Draw an interactive scene on the graphical display",
+      "kind": "program",
+      "parser": "generated",
+      "aliases": [],
+      "arguments": [],
+      "options": [],
+      "constraints": [],
+      "subcommands": [],
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "pointerdemo.md"
+        }
+      ],
+      "policy": {
+        "option_mode": "leading",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": false
+      }
+    }
+  ]
+}

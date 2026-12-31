@@ -1,0 +1,91 @@
+--- a/lib/fpending.c
++++ b/lib/fpending.c
+@@ -36,7 +36,9 @@
+   /* Most systems provide FILE as a struct and the necessary bitmask in
+      <stdio.h>, because they need it for implementing getc() and putc() as
+      fast macros.  */
+-#if defined _IO_EOF_SEEN || defined _IO_ftrylockfile || __GNU_LIBRARY__ == 1
++#if defined __gultall__
++  return fp->__dirty_end - fp->__dirty_begin;
++#elif defined _IO_EOF_SEEN || defined _IO_ftrylockfile || __GNU_LIBRARY__ == 1
+   /* GNU libc, BeOS, Haiku, Linux libc5 */
+   return fp->_IO_write_ptr - fp->_IO_write_base;
+ #elif defined __sferror || defined __DragonFly__ || defined __ANDROID__
+--- a/lib/freadahead.c
++++ b/lib/freadahead.c
+@@ -33,7 +33,12 @@
+ size_t
+ freadahead (FILE *fp)
+ {
+-#if defined _IO_EOF_SEEN || defined _IO_ftrylockfile || __GNU_LIBRARY__ == 1
++#if defined __gultall__
++  if (fp->__io_mode != 0)
++    return 0;
++  return fp->__valid_limit - fp->__offset
++         + (fp->__buffer_ptr ? fp->__buffer_ptr - fp->__unget_ptr : 0);
++#elif defined _IO_EOF_SEEN || defined _IO_ftrylockfile || __GNU_LIBRARY__ == 1
+   /* GNU libc, BeOS, Haiku, Linux libc5 */
+   if (fp->_IO_write_ptr > fp->_IO_write_base)
+     return 0;
+--- a/lib/freading.c
++++ b/lib/freading.c
+@@ -31,7 +31,9 @@
+   /* Most systems provide FILE as a struct and the necessary bitmask in
+      <stdio.h>, because they need it for implementing getc() and putc() as
+      fast macros.  */
+-# if defined _IO_EOF_SEEN || defined _IO_ftrylockfile || __GNU_LIBRARY__ == 1
++# if defined __gultall__
++  return fp->__io_mode == 0;
++# elif defined _IO_EOF_SEEN || defined _IO_ftrylockfile || __GNU_LIBRARY__ == 1
+   /* GNU libc, BeOS, Haiku, Linux libc5 */
+   return ((fp->_flags & _IO_NO_WRITES) != 0
+           || ((fp->_flags & (_IO_NO_READS | _IO_CURRENTLY_PUTTING)) == 0
+--- a/lib/fpurge.c
++++ b/lib/fpurge.c
+@@ -31,7 +31,17 @@
+ int
+ fpurge (FILE *fp)
+ {
+-#if HAVE___FPURGE                   /* glibc >= 2.2, Haiku, Solaris >= 7, UnixWare >= 7.1.4.MP4, Cygwin >= 1.7.10, Android API >= 23, musl libc */
++#if defined __gultall__
++  flockfile (fp);
++  fp->__offset = 0;
++  fp->__io_offset = 0;
++  fp->__valid_limit = 0;
++  fp->__dirty_end = fp->__dirty_begin;
++  fp->__unget_ptr = fp->__buffer_ptr;
++  funlockfile (fp);
++  return 0;
++
++#elif HAVE___FPURGE                   /* glibc >= 2.2, Haiku, Solaris >= 7, UnixWare >= 7.1.4.MP4, Cygwin >= 1.7.10, Android API >= 23, musl libc */
+ 
+   __fpurge (fp);
+   /* The __fpurge function does not have a return value.  */
+--- a/lib/fseterr.c
++++ b/lib/fseterr.c
+@@ -32,7 +32,11 @@
+   /* Most systems provide FILE as a struct and the necessary bitmask in
+      <stdio.h>, because they need it for implementing getc() and putc() as
+      fast macros.  */
+-#if defined _IO_EOF_SEEN || defined _IO_ftrylockfile || __GNU_LIBRARY__ == 1
++#if defined __gultall__
++  flockfile (fp);
++  fp->__status_bits |= __MLIBC_ERROR_BIT;
++  funlockfile (fp);
++#elif defined _IO_EOF_SEEN || defined _IO_ftrylockfile || __GNU_LIBRARY__ == 1
+   /* GNU libc, BeOS, Haiku, Linux libc5 */
+   fp->_flags |= _IO_ERR_SEEN;
+ #elif defined __sferror || defined __DragonFly__ || defined __ANDROID__
+--- a/lib/getlocalename_l-unsafe.c
++++ b/lib/getlocalename_l-unsafe.c
+@@ -668,6 +668,10 @@
+       };
+       const char *name = ((struct __locale_t *) locale)->mb_cur_max == 4 ? "C.UTF-8" : "C";
+       return (struct string_with_storage) { name, STORAGE_INDEFINITE };
++#elif defined __gultall__
++# undef getlocalename_l
++      const char *name = getlocalename_l (category, locale);
++      return (struct string_with_storage) { name ? name : "", STORAGE_OBJECT };
+ #else
+  #error "Please port gnulib getlocalename_l-unsafe.c to your platform! Report this to bug-gnulib."
+ #endif

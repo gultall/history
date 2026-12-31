@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "mouse-settings",
+  "commands": [
+    {
+      "id": "mouse-settings",
+      "kind": "program",
+      "parser": "documentation-only",
+      "summary": "Configure pointer and button behavior",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "mouse_settings.md"
+        }
+      ]
+    }
+  ]
+}

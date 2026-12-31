@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "gzip",
+  "commands": [
+    {
+      "id": "gzip",
+      "summary": "Compress gzip streams",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "gzip.md"
+        }
+      ]
+    }
+  ]
+}

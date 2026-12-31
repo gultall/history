@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "default": "json-editor",
+  "commands": [
+    {
+      "id": "json-editor",
+      "summary": "Edit the structure of JSON and JSONC documents",
+      "kind": "program",
+      "parser": "documentation-only",
+      "aliases": [],
+      "arguments": [
+        {"id": "path", "metavar": "PATH", "type": "string", "min": 0, "max": 1,
+         "summary": "File to open"}
+      ],
+      "options": [],
+      "constraints": [],
+      "subcommands": [],
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "json_editor.md"
+        }
+      ],
+      "policy": {
+        "option_mode": "leading",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": false
+      }
+    }
+  ]
+}

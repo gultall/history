@@ -1,0 +1,31 @@
+Protected native console. Ctrl-] locks; passwords have no echo. Use logout to stop and reclaim session jobs.
+PINGU | PROTECTED INPUT | waiting for Pingunative console cpu=1 boot: PINGU-EARLY/1 stage=loader
+native console cpu=1 boot: PINGU-EARLY/1 stage=kernel-start
+native console cpu=1 boot: PINGU-EARLY/1 stage=kernel-entry
+native console cpu=1 boot: PINGU-EARLY/1 map=framebuffer-unlisted
+native console cpu=1 boot: PINGU-EARLY/1 map=framebuffer-unlisted
+native console cpu=1 boot: PINGU-EARLY/1 stage=exit-retry
+native console cpu=1 boot: PINGU-EARLY/1 map=framebuffer-unlisted
+native console cpu=1 boot: PINGU-EARLY/1 resources=retained acpi=validated map=retained log=bounded
+native console cpu=1 boot: PINGU-EARLY/1 native=smp-online cpus=1 memory_bytes=535953408 threads=3411 pool_pages=109164
+native console cpu=1 boot: PINGU-ROOT-SUBSCRIPTIONS/1 resources=1024 simultaneous=32 passes=4 metadata_pages=131 allocation_denied=1 retained_pages=0 recovery_growth=0 funding=initial-root scope=synthetic-weak-keys
+native console cpu=1 boot: PINGU-PROTECTED-STARTUP/2 general=exhausted process=published guaranteed_pages=462 image_pages=365 structural_pages=64 mapping_pages=33 startup_pages=400 cold_claims=32 protected_pages=33 parent=retained cleanup=allocation-denied accounting=baseline scope=actual-native-constructor
+native console cpu=1 boot: PINGU-EARLY/1 stage=post-exit native=ring3-entry
+init: static root supervisor starting; configuration not yet activeinit: full captured configuration validated; desired revision 1init: instance admitted; discovery withheld service=0 revision=1 instance=1 process=110 job=109init: service instance starting; discovery withheldinit: private readiness accepted for exact service instanceinit: instance admitted; discovery withheld service=1 revision=1 instance=2 process=113 job=112init: service instance starting; discovery withheldinit: private readiness accepted for exact service instanceinit: required graph privately ready; session/boot-health acknowledgement remains withheld\x1b[2J\x1b[HProtected Pingu authentication. Ctrl-] returns to protected input; Ctrl-V quotes a password byte.Application launcher privately ready process=120Optional SDK discovery unavailable status=9Login name (protected, no echo): PINGU | PROTECTED LOGIN NAME | Ctrl-] secure attentionRequested account "alice"Target password (protected, no echo): PINGU | PROTECTED TARGET PASSWORD | Ctrl-] secure attentionApplication broker privately ready process=123; resource interfaces checked independentlyPINGU | AUTHENTICATED TERMINAL | Ctrl-] secure attentionAuthenticated text session; persistent vault locked or not configured.pingu> PINGU | AUTHENTICATED TERMINAL | Ctrl-] secure attentionecho console-line-one
+job: admitted; foreground monitored process=4294967344 job=131
+console-line-one
+job: exit=0 resources=reclaimedpingu> echo console-line-two
+PINGU | AUTHENTICATED TERMINAL | Ctrl-] secure attentionjob: admitted; foreground monitored process=8589934635 job=136
+console-line-two
+job: exit=0 resources=reclaimedpingu> logout
+PINGU | AUTHENTICATED TERMINAL | Ctrl-] secure attentionLogging out; waiting for original jobs and resources.Logged out; original session resources reclaimed.Login name (protected, no echo): PINGU | PROTECTED LOGIN NAME | Ctrl-] secure attentionTraceback (most recent call last):
+  File "tools/m06_console.py", line 43, in <module>
+    main()
+    ~~~~^^
+  File "tools/m06_console.py", line 39, in main
+    run(working,args.output,None,cpus=args.cpus,accelerator=args.accelerator,memory=args.memory)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tools/m06_auth_console.py", line 343, in run
+    time.sleep(.01)
+    ~~~~~~~~~~^^^^^
+KeyboardInterrupt

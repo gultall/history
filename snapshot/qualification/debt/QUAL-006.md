@@ -1,0 +1,5 @@
+# QUAL-006 — Direct-loan rollback accounting in the recovery-shell fixture
+
+**Open. Assigned to M62.** The M15e native C probe stops at its exact frame/slot comparison when invoked through the M31g handoff's recovery-shell direct-loan driver. Consequently that invocation provides no result for the rest of its allocation sweep or its later assertions. Both the initial M31g kernel and the corrective kernel produced the same diagnostic after passing stale-commit and delegated-input checks. The logs identify neither the differing counter nor its owner. [Probe](../../payloads/console_probe.c#L294) · [Corrective handoff](../../MILESTONE_HANDOFF.md)
+
+This qualification gap can be deferred because M31g has independent guest checks for stop, handback, resume, cancellation and session retirement. Before using this fixture to qualify direct-loan allocation rollback again, account for the frame and slot counts separately in an appropriate quiescent configuration, resolve any observed resource loss, and complete the sweep with the exact accounting assertion intact.

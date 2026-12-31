@@ -1,0 +1,35 @@
+--- a/src/lua.c
++++ b/src/lua.c
+@@ -413,7 +413,7 @@
+ */
+ #if !defined(lua_stdin_is_tty)	/* { */
+
+-#if defined(LUA_USE_POSIX)	/* { */
++#if defined(LUA_USE_POSIX) || defined(__gultall__)	/* { */
+
+ #include <unistd.h>
+ #define lua_stdin_is_tty()	isatty(0)
+@@ -674,6 +674,10 @@
+
+ int main (int argc, char **argv) {
+   int status, result;
++#ifdef __gultall__
++  extern void hosted_line_input(void);
++  hosted_line_input();
++#endif
+   lua_State *L = luaL_newstate();  /* create state */
+   if (L == NULL) {
+     l_message(argv[0], "cannot create state: not enough memory");
+--- a/src/luac.c
++++ b/src/luac.c
+@@ -197,6 +197,10 @@
+ {
+  lua_State* L;
+  int i=doargs(argc,argv);
++#ifdef __gultall__
++ extern void hosted_line_input(void);
++ hosted_line_input();
++#endif
+  argc-=i; argv+=i;
+  if (argc<=0) usage("no input files given");
+  L=luaL_newstate();

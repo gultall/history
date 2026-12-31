@@ -1,0 +1,123 @@
+// Gultall command definition, version 1.
+{
+  "version": 1,
+  "default": "cowsay",
+  "commands": [
+    {
+      "id": "cowsay",
+      "summary": "Draw a speaking ASCII animal",
+      "kind": "program",
+      "parser": "generated",
+      "aliases": [],
+      "arguments": [
+        {
+          "id": "message",
+          "metavar": "MESSAGE",
+          "summary": "Text to display",
+          "type": "string",
+          "min": 0,
+          "max": null
+        }
+      ],
+      "options": [
+        {
+          "id": "cowfile",
+          "short": "f",
+          "summary": "Animal name or cowfile path",
+          "type": "string",
+          "metavar": "COWFILE",
+          "default": "default",
+          "repeatable": false
+        },
+        {
+          "id": "list",
+          "short": "l",
+          "summary": "List available animals",
+          "type": "flag",
+          "default": false,
+          "repeatable": false
+        },
+        {
+          "id": "eyes",
+          "short": "e",
+          "summary": "Set two printable ASCII eye characters",
+          "type": "string",
+          "metavar": "EYES",
+          "default": "oo",
+          "repeatable": false
+        },
+        {
+          "id": "tongue",
+          "short": "T",
+          "summary": "Set two printable ASCII tongue characters",
+          "type": "string",
+          "metavar": "TONGUE",
+          "default": "  ",
+          "repeatable": false
+        },
+        {
+          "id": "width",
+          "short": "W",
+          "summary": "Wrap each line at this width",
+          "type": "u64",
+          "metavar": "COLUMNS",
+          "default": 40,
+          "repeatable": false
+        },
+        {
+          "id": "no-wrap",
+          "short": "n",
+          "summary": "Keep the input line breaks and spacing",
+          "type": "flag",
+          "default": false,
+          "repeatable": false
+        }
+      ],
+      "constraints": [
+        {
+          "exclusive": [
+            "list",
+            "cowfile"
+          ]
+        },
+        {
+          "exclusive": [
+            "list",
+            "eyes"
+          ]
+        },
+        {
+          "exclusive": [
+            "list",
+            "tongue"
+          ]
+        },
+        {
+          "exclusive": [
+            "list",
+            "width"
+          ]
+        },
+        {
+          "exclusive": [
+            "list",
+            "no-wrap"
+          ]
+        }
+      ],
+      "subcommands": [],
+      "prose": [
+        {
+          "heading": "NOTES",
+          "path": "cowsay.md"
+        }
+      ],
+      "policy": {
+        "option_mode": "leading",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": true
+      }
+    }
+  ]
+}

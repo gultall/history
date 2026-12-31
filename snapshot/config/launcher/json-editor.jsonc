@@ -1,0 +1,6 @@
+{
+  "name": "JSON Editor",
+  "executable": "/bin/json-editor",
+  "file_types": ["json", "jsonc"],
+  "mime_types": ["application/json", "application/jsonc"]
+}

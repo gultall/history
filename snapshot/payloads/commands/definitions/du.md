@@ -1,0 +1,3 @@
+With no operands, measure the current directory. Ext4 reports allocated sectors, including inode-owned metadata. Ramfs counts allocated data pages. Each hard-linked inode counts once per operand. A nested mount is shown as a boundary and excluded. A bare final symbolic link is measured as a link. An operand ending in a slash must resolve to a directory, including through a final symbolic link. Host allocation counts are unavailable. Results describe a live walk.
+
+By default, sizes are exact byte counts. Use `du -h` to display binary units, rounded to the nearest tenth when needed (for example, `1.5 MiB`).

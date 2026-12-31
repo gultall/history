@@ -1,0 +1,40 @@
+// Gultall command definition, version 1.
+{
+  "version": 1,
+  "default": "ansidemo",
+  "commands": [
+    {
+      "id": "ansidemo",
+      "summary": "Demonstrate native text terminal ANSI support",
+      "kind": "program",
+      "parser": "generated",
+      "aliases": [],
+      "arguments": [
+        {
+          "id": "mode",
+          "metavar": "MODE",
+          "summary": "mode",
+          "type": "string",
+          "min": 0,
+          "max": 1,
+          "default": "palette"
+        }
+      ],
+      "options": [],
+      "constraints": [],
+      "subcommands": [],
+      "prose": [
+        {
+          "heading": "NOTES",
+          "path": "ansidemo.md"
+        }
+      ],
+      "policy": {
+        "option_mode": "leading",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": false
+      }
+    }
+  ]
+}

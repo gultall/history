@@ -1,0 +1,661 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -89,2 +89,3 @@
+ # See comments in `library/windows-sys/Cargo.toml` for why this is patched
+ windows-sys = { path = 'windows-sys' }
++libc = { path = 'gultall-libc' }
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -148,6 +148,4 @@
+ name = "libc"
+ version = "0.2.189"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "3eaf3ede3fee6db1a4c2ee091bf8a8b4dccdc6d17f656fb07896ee72867612f2"
+ dependencies = [
+  "rustc-std-workspace-core",
+--- a/backtrace/src/backtrace/mod.rs
++++ b/backtrace/src/backtrace/mod.rs
+@@ -175,4 +175,5 @@
+             all(
+                 unix,
++                not(target_os = "gultall"),
+                 not(target_os = "emscripten"),
+                 not(all(target_os = "ios", target_arch = "arm")),
+--- a/std/Cargo.toml
++++ b/std/Cargo.toml
+@@ -11,5 +11,5 @@
+
+ [lib]
+-crate-type = ["dylib", "rlib"]
++crate-type = ["rlib"]
+
+ [dependencies]
+--- a/std/build.rs
++++ b/std/build.rs
+@@ -18,5 +18,5 @@
+
+     println!("cargo:rustc-check-cfg=cfg(restricted_std)");
+-    if target_os == "linux"
++    if target_os == "gultall" || target_os == "linux"
+         || target_os == "android"
+         || target_os == "netbsd"
+--- a/std/src/os/fd/mod.rs
++++ b/std/src/os/fd/mod.rs
+@@ -15,4 +15,5 @@
+ // Implementations for `AsRawFd` etc. for network types.
+ #[cfg(not(target_os = "trusty"))]
++#[cfg(not(target_os = "gultall"))]
+ mod net;
+
+--- a/std/src/os/fd/owned.rs
++++ b/std/src/os/fd/owned.rs
+@@ -346,5 +346,5 @@
+
+ #[stable(feature = "io_safety", since = "1.63.0")]
+-#[cfg(not(target_os = "trusty"))]
++#[cfg(not(any(target_os = "trusty", target_os = "gultall")))]
+ impl AsFd for crate::net::TcpStream {
+     #[inline]
+@@ -355,5 +355,5 @@
+
+ #[stable(feature = "io_safety", since = "1.63.0")]
+-#[cfg(not(target_os = "trusty"))]
++#[cfg(not(any(target_os = "trusty", target_os = "gultall")))]
+ impl From<crate::net::TcpStream> for OwnedFd {
+     /// Takes ownership of a [`TcpStream`](crate::net::TcpStream)'s socket file descriptor.
+@@ -365,5 +365,5 @@
+
+ #[stable(feature = "io_safety", since = "1.63.0")]
+-#[cfg(not(target_os = "trusty"))]
++#[cfg(not(any(target_os = "trusty", target_os = "gultall")))]
+ impl From<OwnedFd> for crate::net::TcpStream {
+     #[inline]
+@@ -376,5 +376,5 @@
+
+ #[stable(feature = "io_safety", since = "1.63.0")]
+-#[cfg(not(target_os = "trusty"))]
++#[cfg(not(any(target_os = "trusty", target_os = "gultall")))]
+ impl AsFd for crate::net::TcpListener {
+     #[inline]
+@@ -385,5 +385,5 @@
+
+ #[stable(feature = "io_safety", since = "1.63.0")]
+-#[cfg(not(target_os = "trusty"))]
++#[cfg(not(any(target_os = "trusty", target_os = "gultall")))]
+ impl From<crate::net::TcpListener> for OwnedFd {
+     /// Takes ownership of a [`TcpListener`](crate::net::TcpListener)'s socket file descriptor.
+@@ -395,5 +395,5 @@
+
+ #[stable(feature = "io_safety", since = "1.63.0")]
+-#[cfg(not(target_os = "trusty"))]
++#[cfg(not(any(target_os = "trusty", target_os = "gultall")))]
+ impl From<OwnedFd> for crate::net::TcpListener {
+     #[inline]
+@@ -406,5 +406,5 @@
+
+ #[stable(feature = "io_safety", since = "1.63.0")]
+-#[cfg(not(target_os = "trusty"))]
++#[cfg(not(any(target_os = "trusty", target_os = "gultall")))]
+ impl AsFd for crate::net::UdpSocket {
+     #[inline]
+@@ -415,5 +415,5 @@
+
+ #[stable(feature = "io_safety", since = "1.63.0")]
+-#[cfg(not(target_os = "trusty"))]
++#[cfg(not(any(target_os = "trusty", target_os = "gultall")))]
+ impl From<crate::net::UdpSocket> for OwnedFd {
+     /// Takes ownership of a [`UdpSocket`](crate::net::UdpSocket)'s file descriptor.
+@@ -425,5 +425,5 @@
+
+ #[stable(feature = "io_safety", since = "1.63.0")]
+-#[cfg(not(target_os = "trusty"))]
++#[cfg(not(any(target_os = "trusty", target_os = "gultall")))]
+ impl From<OwnedFd> for crate::net::UdpSocket {
+     #[inline]
+--- a/std/src/os/unix/fs.rs
++++ b/std/src/os/unix/fs.rs
+@@ -8,4 +8,5 @@
+ use io::{Read, Write};
+
++#[cfg(not(target_os = "gultall"))]
+ use super::platform::fs::MetadataExt as _;
+ // Used for `File::read` on intra-doc links
+@@ -861,50 +862,50 @@
+ impl MetadataExt for fs::Metadata {
+     fn dev(&self) -> u64 {
+-        self.st_dev()
++        self.as_inner().as_inner().st_dev as _
+     }
+     fn ino(&self) -> u64 {
+-        self.st_ino()
++        self.as_inner().as_inner().st_ino as _
+     }
+     fn mode(&self) -> u32 {
+-        self.st_mode()
++        self.as_inner().as_inner().st_mode as _
+     }
+     fn nlink(&self) -> u64 {
+-        self.st_nlink()
++        self.as_inner().as_inner().st_nlink as _
+     }
+     fn uid(&self) -> u32 {
+-        self.st_uid()
++        self.as_inner().as_inner().st_uid as _
+     }
+     fn gid(&self) -> u32 {
+-        self.st_gid()
++        self.as_inner().as_inner().st_gid as _
+     }
+     fn rdev(&self) -> u64 {
+-        self.st_rdev()
++        self.as_inner().as_inner().st_rdev as _
+     }
+     fn size(&self) -> u64 {
+-        self.st_size()
++        self.as_inner().as_inner().st_size as _
+     }
+     fn atime(&self) -> i64 {
+-        self.st_atime()
++        self.as_inner().as_inner().st_atim.tv_sec
+     }
+     fn atime_nsec(&self) -> i64 {
+-        self.st_atime_nsec()
++        self.as_inner().as_inner().st_atim.tv_nsec
+     }
+     fn mtime(&self) -> i64 {
+-        self.st_mtime()
++        self.as_inner().as_inner().st_mtim.tv_sec
+     }
+     fn mtime_nsec(&self) -> i64 {
+-        self.st_mtime_nsec()
++        self.as_inner().as_inner().st_mtim.tv_nsec
+     }
+     fn ctime(&self) -> i64 {
+-        self.st_ctime()
++        self.as_inner().as_inner().st_ctim.tv_sec
+     }
+     fn ctime_nsec(&self) -> i64 {
+-        self.st_ctime_nsec()
++        self.as_inner().as_inner().st_ctim.tv_nsec
+     }
+     fn blksize(&self) -> u64 {
+-        self.st_blksize()
++        self.as_inner().as_inner().st_blksize as _
+     }
+     fn blocks(&self) -> u64 {
+-        self.st_blocks()
++        self.as_inner().as_inner().st_blocks as _
+     }
+     #[cfg(target_os = "vxworks")]
+--- a/std/src/os/unix/mod.rs
++++ b/std/src/os/unix/mod.rs
+@@ -39,4 +39,11 @@
+ #[cfg(not(doc))]
+ mod platform {
++    #[cfg(target_os = "gultall")]
++    pub mod raw {
++        #[stable(feature = "raw_ext", since = "1.1.0")]
++        pub use libc::{
++            blkcnt_t, blksize_t, dev_t, ino_t, mode_t, nlink_t, off_t, pthread_t, time_t,
++        };
++    }
+     #[cfg(target_os = "aix")]
+     pub use crate::os::aix::*;
+@@ -92,4 +99,5 @@
+ pub mod fs;
+ pub mod io;
++#[cfg(not(target_os = "gultall"))]
+ pub mod net;
+ pub mod process;
+--- a/std/src/process.rs
++++ b/std/src/process.rs
+@@ -2474,21 +2474,18 @@
+
+         let (mut stdout, mut stderr) = (Vec::new(), Vec::new());
+-        match (self.stdout.take(), self.stderr.take()) {
+-            (None, None) => {}
++        let captured = match (self.stdout.take(), self.stderr.take()) {
++            (None, None) => Ok(()),
+             (Some(mut out), None) => {
+-                let res = out.read_to_end(&mut stdout);
+-                res.unwrap();
++                out.read_to_end(&mut stdout).map(drop)
+             }
+             (None, Some(mut err)) => {
+-                let res = err.read_to_end(&mut stderr);
+-                res.unwrap();
++                err.read_to_end(&mut stderr).map(drop)
+             }
+             (Some(out), Some(err)) => {
+-                let res = imp::read_output(out.inner, &mut stdout, err.inner, &mut stderr);
+-                res.unwrap();
++                imp::read_output(out.inner, &mut stdout, err.inner, &mut stderr).map(drop)
+             }
+-        }
+-
++        };
+         let status = self.wait()?;
++        captured?;
+         Ok(Output { status, stdout, stderr })
+     }
+--- a/std/src/sys/args/unix.rs
++++ b/std/src/sys/args/unix.rs
+@@ -74,4 +74,5 @@
+     target_os = "emscripten",
+     target_os = "haiku",
++    target_os = "gultall",
+     target_os = "hermit",
+     target_os = "l4re",
+--- a/std/src/sys/env_consts.rs
++++ b/std/src/sys/env_consts.rs
+@@ -423,4 +423,15 @@
+ }
+
++#[cfg(target_os = "gultall")]
++pub mod os {
++    pub const FAMILY: &str = "unix";
++    pub const OS: &str = "gultall";
++    pub const DLL_PREFIX: &str = "lib";
++    pub const DLL_SUFFIX: &str = ".so";
++    pub const DLL_EXTENSION: &str = "so";
++    pub const EXE_SUFFIX: &str = "";
++    pub const EXE_EXTENSION: &str = "";
++}
++
+ // The fallback when none of the other gates match.
+ #[else]
+--- a/std/src/sys/fd/unix.rs
++++ b/std/src/sys/fd/unix.rs
+@@ -579,4 +579,5 @@
+         target_os = "haiku",
+         target_os = "redox",
++        target_os = "gultall",
+         target_os = "vxworks",
+         target_os = "nto",
+@@ -604,4 +605,5 @@
+         target_os = "haiku",
+         target_os = "redox",
++        target_os = "gultall",
+         target_os = "vxworks",
+         target_os = "nto",
+--- a/std/src/sys/fs/unix.rs
++++ b/std/src/sys/fs/unix.rs
+@@ -575,4 +575,5 @@
+         target_os = "rtems",
+         target_os = "nuttx",
++        target_os = "gultall",
+     )))]
+     pub fn modified(&self) -> io::Result<SystemTime> {
+@@ -601,4 +602,5 @@
+         target_os = "hurd",
+         target_os = "nuttx",
++        target_os = "gultall",
+         all(target_os = "vxworks", not(vxworks_lt_25_09))
+     ))]
+@@ -615,4 +617,5 @@
+         target_os = "rtems",
+         target_os = "nuttx",
++        target_os = "gultall",
+     )))]
+     pub fn accessed(&self) -> io::Result<SystemTime> {
+@@ -641,4 +644,5 @@
+         target_os = "hurd",
+         target_os = "nuttx",
++        target_os = "gultall",
+         all(target_os = "vxworks", not(vxworks_lt_25_09))
+     ))]
+@@ -1551,6 +1551,8 @@
+     }
+
+     pub fn set_permissions(&self, perm: FilePermissions) -> io::Result<()> {
++        #[cfg(target_os = "gultall")]
++        let perm = FilePermissions { mode: gultall_chmod_mode(perm.mode)? };
+         cvt_r(|| unsafe { libc::fchmod(self.as_raw_fd(), perm.mode) })?;
+         Ok(())
+     }
+@@ -1862,7 +1864,20 @@
+     cvt(unsafe { libc::rename(old.as_ptr(), new.as_ptr()) }).map(|_| ())
+ }
+
++#[cfg(target_os = "gultall")]
++fn gultall_chmod_mode(mode: mode_t) -> io::Result<mode_t> {
++    // stat includes the file type. Keep the same mode restrictions as mlibc's ACL adapter.
++    let mode = mode & !libc::S_IFMT;
++    let group = (mode >> 3) & 7;
++    if mode & !0o777 != 0 || (group != 0 && group != mode & 7) {
++        return Err(io::Error::from_raw_os_error(libc::EOPNOTSUPP));
++    }
++    Ok(mode)
++}
++
+ pub fn set_perm(p: &CStr, perm: FilePermissions) -> io::Result<()> {
++    #[cfg(target_os = "gultall")]
++    let perm = FilePermissions { mode: gultall_chmod_mode(perm.mode)? };
+     cvt_r(|| unsafe { libc::chmod(p.as_ptr(), perm.mode) }).map(|_| ())
+ }
+
+@@ -2111,7 +2126,7 @@
+     Ok((writer, writer_metadata))
+ }
+
+-#[cfg(not(any(target_os = "espidf", target_os = "wasi")))]
++#[cfg(not(any(target_os = "espidf", target_os = "wasi", target_os = "gultall")))]
+ fn open_to_and_set_permissions(
+     to: &Path,
+     reader_metadata: &crate::fs::Metadata,
+@@ -2139,6 +2154,7 @@
+     Ok((writer, writer_metadata))
+ }
+
++#[cfg(not(target_os = "gultall"))]
+ mod cfm {
+     use crate::fs::{File, Metadata};
+     use crate::io::{BorrowedCursor, IoSlice, IoSliceMut, Read, Result, Write};
+@@ -2187,7 +2203,31 @@
+ #[cfg(any(target_os = "linux", target_os = "android"))]
+ pub(in crate::sys) use cfm::CachedFileMetadata;
+
+-#[cfg(not(target_vendor = "apple"))]
++#[cfg(target_os = "gultall")]
++pub fn copy(from: &Path, to: &Path) -> io::Result<u64> {
++    use crate::fs::{OpenOptions, Permissions};
++    use crate::os::fd::AsRawFd;
++    use crate::os::unix::fs::PermissionsExt;
++
++    let (mut reader, reader_metadata) = open_from(from)?;
++    let mode = gultall_chmod_mode(reader_metadata.permissions().mode())?;
++    let mut writer = OpenOptions::new().write(true).create(true).truncate(false).open(to)?;
++
++    // Clear world access and check ACL edit authority before discarding old bytes.
++    // Keep the existing owner and named rights for the descriptor I/O.
++    // SAFETY: writer owns this open descriptor for the duration of the call.
++    let error = unsafe { libc::__gultall_fchmod_clear_world(writer.as_raw_fd()) };
++    if error != 0 {
++        return Err(io::Error::from_raw_os_error(error));
++    }
++
++    writer.set_len(0)?;
++    let bytes = io::copy(&mut reader, &mut writer)?;
++    writer.set_permissions(Permissions::from_mode(mode))?;
++    Ok(bytes)
++}
++
++#[cfg(not(any(target_vendor = "apple", target_os = "gultall")))]
+ pub fn copy(from: &Path, to: &Path) -> io::Result<u64> {
+     let (reader, reader_metadata) = open_from(from)?;
+     let (writer, writer_metadata) = open_to_and_set_permissions(to, &reader_metadata)?;
+@@ -2305,6 +2345,13 @@
+     })
+ }
+
++#[cfg(target_os = "gultall")]
++pub fn remove_dir_all(_path: &Path) -> io::Result<()> {
++    // Safe recursive traversal needs descriptor-relative open and unlink.
++    Err(io::Error::UNSUPPORTED_PLATFORM)
++}
++
++#[cfg(not(target_os = "gultall"))]
+ pub use remove_dir_impl::remove_dir_all;
+
+ // Fallback for REDOX, ESP-ID, Horizon, Vita, Vxworks and Miri
+@@ -2325,6 +2372,7 @@
+
+ // Modern implementation using openat(), unlinkat() and fdopendir()
+ #[cfg(not(any(
++    target_os = "gultall",
+     target_os = "redox",
+     target_os = "espidf",
+     target_os = "horizon",
+--- a/std/src/sys/io/error/unix.rs
++++ b/std/src/sys/io/error/unix.rs
+@@ -15,4 +15,5 @@
+             target_os = "linux",
+             target_os = "emscripten",
++            target_os = "gultall",
+             target_os = "fuchsia",
+             target_os = "l4re",
+--- a/std/src/sys/net/connection/mod.rs
++++ b/std/src/sys/net/connection/mod.rs
+@@ -1,5 +1,5 @@
+ cfg_select! {
+     any(
+-        target_family = "unix",
++        all(target_family = "unix", not(target_os = "gultall")),
+         target_os = "windows",
+         target_os = "hermit",
+--- a/std/src/sys/net/hostname/mod.rs
++++ b/std/src/sys/net/hostname/mod.rs
+@@ -1,4 +1,4 @@
+ cfg_select! {
+-    all(target_family = "unix", not(target_os = "espidf")) => {
++    all(all(target_family = "unix", not(target_os = "gultall")), not(target_os = "espidf")) => {
+         mod unix;
+         pub use unix::hostname;
+--- a/std/src/sys/pal/unix/mod.rs
++++ b/std/src/sys/pal/unix/mod.rs
+@@ -24,5 +24,21 @@
+     // std::io::{stdin, stdout,stderr} objects from using other unrelated file
+     // resources opened later, we reopen standards streams when they are closed.
++    #[cfg(not(target_os = "gultall"))]
+     sanitize_standard_fds();
++    #[cfg(target_os = "gultall")]
++    {
++        let _ = sigpipe;
++        // Reserve missing standard descriptors before any files can reuse them.
++        // pipe2 allocates the lowest free pair. Keep only the EOF end.
++        for fd in 0..3 {
++            if libc::fcntl(fd, libc::F_GETFD) == -1 {
++                let mut pair = [-1; 2];
++                if libc::pipe2(pair.as_mut_ptr(), 0) != 0 || pair[0] != fd {
++                    libc::abort();
++                }
++                libc::close(pair[1]);
++            }
++        }
++    }
+
+     // By default, some platforms will send a *signal* when an EPIPE error
+@@ -34,4 +50,5 @@
+     // to prevent this problem. Use `-Zon-broken-pipe=...` to alter this
+     // behavior.
++    #[cfg(not(target_os = "gultall"))]
+     reset_sigpipe(sigpipe);
+
+@@ -49,4 +66,5 @@
+     }
+
++    #[cfg(not(target_os = "gultall"))]
+     unsafe fn sanitize_standard_fds() {
+         #[allow(dead_code, unused_variables, unused_mut)]
+@@ -139,4 +157,5 @@
+     }
+
++    #[cfg(not(target_os = "gultall"))]
+     unsafe fn reset_sigpipe(#[allow(unused_variables)] sigpipe: u8) {
+         #[cfg(not(any(
+@@ -189,4 +208,5 @@
+ #[cfg(not(any(
+     target_os = "espidf",
++    target_os = "gultall",
+     target_os = "emscripten",
+     target_os = "fuchsia",
+@@ -200,4 +220,5 @@
+ #[cfg(not(any(
+     target_os = "espidf",
++    target_os = "gultall",
+     target_os = "emscripten",
+     target_os = "fuchsia",
+@@ -371,4 +392,5 @@
+     target_os = "nuttx",
+     target_os = "l4re",
++    target_os = "gultall",
+ ))]
+ pub fn unsupported<T>() -> crate::io::Result<T> {
+@@ -382,4 +404,5 @@
+     target_os = "nuttx",
+     target_os = "l4re",
++    target_os = "gultall",
+ ))]
+ pub fn unsupported_err() -> crate::io::Error {
+--- a/std/src/sys/paths/unix.rs
++++ b/std/src/sys/paths/unix.rs
+@@ -384,5 +384,5 @@
+ }
+
+-#[cfg(any(target_os = "espidf", target_os = "horizon", target_os = "vita"))]
++#[cfg(any(target_os = "gultall", target_os = "espidf", target_os = "horizon", target_os = "vita"))]
+ pub fn current_exe() -> io::Result<PathBuf> {
+     crate::sys::pal::unsupported()
+--- a/std/src/sys/pipe/unix.rs
++++ b/std/src/sys/pipe/unix.rs
+@@ -23,4 +23,5 @@
+             target_os = "openbsd",
+             target_os = "cygwin",
++            target_os = "gultall",
+             target_os = "redox"
+         ) => {
+--- a/std/src/sys/process/mod.rs
++++ b/std/src/sys/process/mod.rs
+@@ -58,21 +58,18 @@
+     drop(pipes.stdin.take());
+     let (mut stdout, mut stderr) = (Vec::new(), Vec::new());
+-    match (pipes.stdout.take(), pipes.stderr.take()) {
+-        (None, None) => {}
++    let captured = match (pipes.stdout.take(), pipes.stderr.take()) {
++        (None, None) => Ok(()),
+         (Some(out), None) => {
+-            let res = out.read_to_end(&mut stdout);
+-            res.unwrap();
++            out.read_to_end(&mut stdout).map(drop)
+         }
+         (None, Some(err)) => {
+-            let res = err.read_to_end(&mut stderr);
+-            res.unwrap();
++            err.read_to_end(&mut stderr).map(drop)
+         }
+         (Some(out), Some(err)) => {
+-            let res = read_output(out, &mut stdout, err, &mut stderr);
+-            res.unwrap();
++            read_output(out, &mut stdout, err, &mut stderr).map(drop)
+         }
+-    }
+-
++    };
+     let status = process.wait()?;
++    captured?;
+     Ok((status, stdout, stderr))
+ }
+--- a/std/src/sys/process/unix/common.rs
++++ b/std/src/sys/process/unix/common.rs
+@@ -14,12 +14,16 @@
+ use crate::sys::fs::File;
+ #[cfg(not(any(target_os = "fuchsia", target_os = "l4re")))]
++#[cfg(not(target_os = "gultall"))]
+ use crate::sys::fs::OpenOptions;
+ use crate::sys::pipe::pipe;
+ use crate::sys::process::env::{CommandEnv, CommandEnvs, CommandResolvedEnvs};
+-use crate::sys::{FromInner, IntoInner, cvt_r};
+-use crate::{fmt, io, mem};
++use crate::sys::{FromInner, IntoInner};
++#[cfg(not(target_os = "gultall"))]
++use crate::{sys::cvt_r, mem};
++use crate::{fmt, io};
+
+ mod cstring_array;
+
++#[cfg(not(target_os = "gultall"))]
+ cfg_select! {
+     target_os = "fuchsia" => {
+@@ -431,5 +435,15 @@
+             }
+
+-            #[cfg(not(any(target_os = "fuchsia", target_os = "l4re")))]
++            #[cfg(target_os = "gultall")]
++            Stdio::Null => {
++                if readable {
++                    let (reader, writer) = pipe()?;
++                    drop(writer);
++                    Ok((ChildStdio::Owned(reader), None))
++                } else {
++                    crate::sys::unsupported()
++                }
++            }
++            #[cfg(not(any(target_os = "fuchsia", target_os = "l4re", target_os = "gultall")))]
+             Stdio::Null => {
+                 let mut opts = OpenOptions::new();
+@@ -637,4 +651,8 @@
+ pub type ChildPipe = crate::sys::pipe::Pipe;
+
++#[cfg(target_os = "gultall")]
++include!("output.rs");
++
++#[cfg(not(target_os = "gultall"))]
+ pub fn read_output(
+     out: ChildPipe,
+--- a/std/src/sys/process/unix/unix.rs
++++ b/std/src/sys/process/unix/unix.rs
+@@ -9,4 +9,5 @@
+     target_os = "watchos",
+ )))]
++#[cfg(not(target_os = "gultall"))]
+ use libc::{gid_t, uid_t};
+
+@@ -52,4 +53,8 @@
+ ////////////////////////////////////////////////////////////////////////////////
+
++#[cfg(target_os = "gultall")]
++include!("spawn.rs");
++
++#[cfg(not(target_os = "gultall"))]
+ impl Command {
+     pub fn spawn(
+--- a/std/src/sys/random/mod.rs
++++ b/std/src/sys/random/mod.rs
+@@ -106,4 +106,5 @@
+         all(target_family = "wasm", target_os = "unknown"),
+         target_os = "xous",
++        target_os = "gultall",
+         target_os = "vexos",
+         target_os = "l4re",
+@@ -123,4 +124,5 @@
+     all(target_os = "wasi", not(target_env = "p1")),
+     target_os = "xous",
++    target_os = "gultall",
+     target_os = "vexos",
+     target_os = "l4re",
+--- a/std/src/sys/thread/mod.rs
++++ b/std/src/sys/thread/mod.rs
+@@ -57,4 +57,5 @@
+             target_os = "emscripten",
+             target_os = "redox",
++            target_os = "gultall",
+             target_os = "hurd",
+             target_os = "aix",
+@@ -83,4 +84,5 @@
+             target_os = "emscripten",
+             target_os = "redox",
++            target_os = "gultall",
+             target_os = "hurd",
+             target_os = "aix",
+--- a/std/src/sys/thread/unix.rs
++++ b/std/src/sys/thread/unix.rs
+@@ -3,4 +3,5 @@
+     target_os = "l4re",
+     target_os = "emscripten",
++    target_os = "gultall",
+     target_os = "redox",
+     target_os = "hurd",
+@@ -52,5 +53,5 @@
+         let data = init;
+         let mut attr: mem::MaybeUninit<libc::pthread_attr_t> = mem::MaybeUninit::uninit();
+-        assert_eq!(libc::pthread_attr_init(attr.as_mut_ptr()), 0);
++        sys::cvt_nz(libc::pthread_attr_init(attr.as_mut_ptr()))?;
+         let mut attr = DropGuard::new(&mut attr, |attr| {
+             assert_eq!(libc::pthread_attr_destroy(attr.as_mut_ptr()), 0)
+@@ -101,5 +102,5 @@
+         let data = Box::into_raw(data);
+         let mut native: libc::pthread_t = mem::zeroed();
+-        let ret = libc::pthread_create(&mut native, attr.as_ptr(), thread_start, data as *mut _);
++        let ret = libc::pthread_create(&mut native, attr.as_ptr(), Some(thread_start), data as *mut _);
+         return if ret == 0 {
+             Ok(Thread { id: native })

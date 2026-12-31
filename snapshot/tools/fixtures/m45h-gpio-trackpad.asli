@@ -1,0 +1,43 @@
+#ifdef GULTALL_GPIO_TRACKPAD
+        Device (I2CB)
+        {
+            Name (_HID, "AMDI0010")
+            Name (_UID, One)
+            Name (_CRS, ResourceTemplate ()
+            {
+                Memory32Fixed (ReadWrite, 0xD0001000, 0x1000)
+                Interrupt (ResourceConsumer, Edge, ActiveHigh, Exclusive) { 4 }
+            })
+
+            Device (TPD0)
+            {
+                Name (_HID, "ELAN0688")
+                Name (_CRS, ResourceTemplate ()
+                {
+                    I2cSerialBusV2 (0x0015, ControllerInitiated, 400000,
+                        AddressingMode7Bit, "\\_SB.I2CB", 0x00, ResourceConsumer)
+#ifdef GULTALL_GPIO_BIND_PIN0
+#ifdef GULTALL_GPIO_ALIAS
+                    GpioInt (Level, ActiveLow, Exclusive, PullDefault, 0x0000,
+                        "\\_SB.GPI0", 0x00, ResourceConsumer) { 0 }
+#else
+                    GpioInt (Level, ActiveLow, Exclusive, PullDefault, 0x0000,
+                        "\\_SB.GPIO", 0x00, ResourceConsumer) { 0 }
+#endif
+#else
+#ifdef GULTALL_GPIO_ALIAS
+                    GpioInt (Level, ActiveLow, Exclusive, PullDefault, 0x0000,
+                        "\\_SB.GPI0", 0x00, ResourceConsumer) { 8 }
+#else
+                    GpioInt (Level, ActiveLow, Exclusive, PullDefault, 0x0000,
+                        "\\_SB.GPIO", 0x00, ResourceConsumer) { 8 }
+#endif
+#endif
+                })
+                Method (_DSM, 4, NotSerialized)
+                {
+                    Return (One)
+                }
+            }
+        }
+#endif

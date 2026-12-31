@@ -1,0 +1,272 @@
+{
+  "version": 1,
+  "default": "administrator",
+  "commands": [
+    {
+      "id": "administrator",
+      "summary": "Manage Administrator sign-in and runas delegation",
+      "kind": "program",
+      "parser": "generated",
+      "policy": {
+        "option_mode": "leading",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": false
+      },
+      "arguments": [],
+      "subcommands": [
+        {
+          "id": "sign-in",
+          "summary": "Manage direct Administrator sign-in",
+          "parser": "generated",
+          "policy": {
+            "option_mode": "leading",
+            "double_dash": "terminator",
+            "unknown_option": "error",
+            "short_clusters": false
+          },
+          "subcommands": [
+            {
+              "id": "enable",
+              "summary": "Verify the owner's password and set the initial Administrator password",
+              "parser": "generated",
+              "policy": {
+                "option_mode": "leading",
+                "double_dash": "terminator",
+                "unknown_option": "error",
+                "short_clusters": false
+              }
+            },
+            {
+              "id": "disable",
+              "summary": "Verify the owner's password and clear the Administrator verifier",
+              "parser": "generated",
+              "policy": {
+                "option_mode": "leading",
+                "double_dash": "terminator",
+                "unknown_option": "error",
+                "short_clusters": false
+              }
+            },
+            {
+              "id": "status",
+              "summary": "Show direct Administrator sign-in state",
+              "parser": "generated",
+              "policy": {
+                "option_mode": "leading",
+                "double_dash": "terminator",
+                "unknown_option": "error",
+                "short_clusters": false
+              }
+            }
+          ]
+        },
+        {
+          "id": "runas",
+          "summary": "Manage machine delegation",
+          "parser": "generated",
+          "policy": {
+            "option_mode": "leading",
+            "double_dash": "terminator",
+            "unknown_option": "error",
+            "short_clusters": false
+          },
+          "subcommands": [
+            {
+              "id": "status",
+              "summary": "Show runas service and policy state",
+              "parser": "generated",
+              "policy": {
+                "option_mode": "leading",
+                "double_dash": "terminator",
+                "unknown_option": "error",
+                "short_clusters": false
+              }
+            },
+            {
+              "id": "policy",
+              "summary": "Read or replace the active delegation policy",
+              "parser": "generated",
+              "policy": {
+                "option_mode": "leading",
+                "double_dash": "terminator",
+                "unknown_option": "error",
+                "short_clusters": false
+              },
+              "subcommands": [
+                {
+                  "id": "get",
+                  "summary": "Write the current policy to a file",
+                  "parser": "generated",
+                  "policy": {
+                    "option_mode": "leading",
+                    "double_dash": "terminator",
+                    "unknown_option": "error",
+                    "short_clusters": false
+                  },
+                  "arguments": [
+                    {
+                      "id": "path",
+                      "metavar": "FILE",
+                      "summary": "Delegation policy file",
+                      "type": "string",
+                      "min": 1,
+                      "max": 1
+                    }
+                  ]
+                },
+                {
+                  "id": "set",
+                  "summary": "Verify the owner and replace the machine delegation policy",
+                  "parser": "generated",
+                  "policy": {
+                    "option_mode": "leading",
+                    "double_dash": "terminator",
+                    "unknown_option": "error",
+                    "short_clusters": false
+                  },
+                  "arguments": [
+                    {
+                      "id": "path",
+                      "metavar": "FILE",
+                      "summary": "Delegation policy file",
+                      "type": "string",
+                      "min": 1,
+                      "max": 1
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "audit",
+              "summary": "Print retained runas audit events",
+              "parser": "generated",
+              "policy": {
+                "option_mode": "leading",
+                "double_dash": "terminator",
+                "unknown_option": "error",
+                "short_clusters": false
+              }
+            },
+            {
+              "id": "recover-audit",
+              "summary": "Verify the owner and restore the physical launch reservation",
+              "parser": "generated",
+              "policy": {
+                "option_mode": "leading",
+                "double_dash": "terminator",
+                "unknown_option": "error",
+                "short_clusters": false
+              }
+            }
+          ]
+        },
+        {
+          "id": "status",
+          "summary": "Show Administrator sign-in and delegation policy state",
+          "parser": "generated",
+          "arguments": [],
+          "policy": {
+            "option_mode": "leading",
+            "double_dash": "terminator",
+            "unknown_option": "error",
+            "short_clusters": false
+          }
+        },
+        {
+          "id": "enable-sign-in",
+          "summary": "Verify the owner's password and set the initial Administrator password",
+          "parser": "generated",
+          "arguments": [],
+          "policy": {
+            "option_mode": "leading",
+            "double_dash": "terminator",
+            "unknown_option": "error",
+            "short_clusters": false
+          }
+        },
+        {
+          "id": "disable-sign-in",
+          "summary": "Verify the owner's password and clear the Administrator verifier",
+          "parser": "generated",
+          "arguments": [],
+          "policy": {
+            "option_mode": "leading",
+            "double_dash": "terminator",
+            "unknown_option": "error",
+            "short_clusters": false
+          }
+        },
+        {
+          "id": "audit",
+          "summary": "Read one raw audit cell for diagnostics",
+          "parser": "generated",
+          "arguments": [
+            {
+              "id": "journal",
+              "metavar": "JOURNAL",
+              "summary": "launches or denials",
+              "type": "string",
+              "min": 1,
+              "max": 1
+            },
+            {
+              "id": "slot",
+              "metavar": "SLOT",
+              "summary": "Zero-based cell number",
+              "type": "u64",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "policy": {
+            "option_mode": "leading",
+            "double_dash": "terminator",
+            "unknown_option": "error",
+            "short_clusters": false
+          }
+        },
+        {
+          "id": "recover-audit",
+          "summary": "Verify the owner and restore the physical launch reservation",
+          "parser": "generated",
+          "arguments": [],
+          "policy": {
+            "option_mode": "leading",
+            "double_dash": "terminator",
+            "unknown_option": "error",
+            "short_clusters": false
+          }
+        },
+        {
+          "id": "set-policy",
+          "summary": "Verify the owner and replace the machine delegation policy",
+          "parser": "generated",
+          "arguments": [
+            {
+              "id": "path",
+              "metavar": "FILE",
+              "summary": "Complete JSONC policy",
+              "type": "string",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "policy": {
+            "option_mode": "leading",
+            "double_dash": "terminator",
+            "unknown_option": "error",
+            "short_clusters": false
+          }
+        }
+      ],
+      "prose": [
+        {
+          "heading": "AUTHORIZATION",
+          "path": "administrator.md"
+        }
+      ]
+    }
+  ]
+}

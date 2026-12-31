@@ -1,0 +1,75 @@
+[package]
+name = "gultall-kernel"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+gultall-core = { path = "../core" }
+
+[features]
+m42b-profile = []
+m42b-kernel-bench = ["m42b-profile"]
+m46c-vm-profile = []
+m46c-image-tests = []
+init-tests = []
+block-tests = []
+m23-tests = []
+# Deterministic read admission and transaction allocation qualification.
+m33-tests = []
+# Installed qualification of the bootstrap runas publication transaction.
+m37a-broker-tests = []
+# Installed QEMU test of cancellation after staging a report chunk.
+m38a-report-tests = []
+# Read-only serial trace of real LED ACK completion; no input/command injection.
+input-led-tests = []
+# Use the emulated standard mouse to exercise the AUX transport and seat.
+trackpoint-tests = []
+# Opt-in, bounded ELAN click-drag capture in the guest RAM filesystem.
+trackpad-handoff-trace = []
+# Diagnostic image reads firmware handoff state, then stops before driver discovery.
+m27-handoff-probe = []
+# Guest-controlled PCI DMA isolation fixture under QEMU.
+m27-vtd-tests = []
+m27-s5-tests = []
+m44b-panel-tests = []
+m44c-attribution = []
+m44c-io-trace = []
+# Fail the first interrupt bookkeeping allocation for a hub and each
+# channel of a composite HID device in the installed USB qualification.
+m45c-interrupt-tests = []
+m45f-nvme-tests = []
+m32a-power-tests = []
+m32a-keyboard-tests = []
+# Normal init/shell image with a scheduling/cancellation barrier only.
+console-tests = []
+# Controlled M16 input/transport races; production images exclude the controls.
+graphics-tests = ["console-tests"]
+legacy-graphics-diagnostics = ["graphics-tests"]
+disk-fixtures = []
+m38c-storage-fixture = []
+m38c-install-close-test = []
+m39d-paging-tests = []
+m39e-mapping-tests = []
+qualification = ["disk-fixtures"]
+vm-tests-only = ["qualification"]
+seat-tests-only = ["qualification"]
+process-tests-only = ["qualification"]
+ipc-tests-only = ["qualification"]
+# Focused M11a production-path qualification without unrelated subsystem sweeps.
+device-tests-only = ["qualification"]
+keyboard-tests-only = ["qualification"]
+line-tests-only = ["qualification"]
+# Deliberate pre-allocator panic; halts for framebuffer inspection under QEMU.
+boot-panic-test = []
+# Deliberate post-SMP panic trace qualification (chain, frame limit, rejected frame).
+panic-trace-test = []
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "gultall"
+path = "src/main.rs"
+test = false
+bench = false

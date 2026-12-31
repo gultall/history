@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "realpath",
+  "commands": [
+    {
+      "id": "realpath",
+      "summary": "Print canonical absolute paths",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "realpath.md"
+        }
+      ]
+    }
+  ]
+}

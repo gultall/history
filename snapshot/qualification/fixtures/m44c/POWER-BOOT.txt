@@ -1,0 +1,41 @@
+P16 power and USB diagnostics
+
+Power saving (USB port active) is the default entry after 12 seconds.
+It requests MWAIT, deadline-driven idle, NVMe APST, and PCIe link
+reporting. Firmware retains ownership of PCIe link settings.
+
+Recovery uses HLT and periodic timers and keeps the USB read fixes.
+Other entries vary one feature. Highlight an entry, press E, edit its
+cmdline, and press F10 to boot once with those changes.
+
+Use key=on, key=off, or key=default. The kernel defaults are:
+
+  mwait=off
+  idle-deadline=off
+  nvme-apst=off
+  pcie-link-reporting=off
+  usb-selective-suspend=off
+  ext4-cache-mixing=on
+  desktop-settings-cache=on
+
+Replace a preset value when editing it. Conflicting or invalid values
+emit a boot warning and restore that feature's default. Hardware
+eligibility still applies. The profile report lists resolved requests:
+
+  cat /sys/m44c-power-profile
+
+For battery measurements, start with the default Power saving entry.
+Check that Terminal, apps, and files still open after idle, then use
+ATTRIBUTION.txt. Under deadline-driven idle, scheduler samples exclude
+most idle time. Use package residency and battery readings for comparison.
+
+For USB debugging, first boot USB suspend diagnostic (periodic timer).
+Press Esc at the splash to show the boot log. If the desktop starts, run:
+
+  shell ~/m44c/power-smoke usb-periodic-1
+
+If it passes, repeat with USB suspend diagnostic (deadline timer) and
+a new result name. Keep the full smoke result folder. If launching apps
+or opening files fails, photograph the USB selective suspend and xHCI
+lines on screen. The transport status is more useful than a battery run
+in that boot. Use the default entry to return to normal operation.

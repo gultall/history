@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "startup": "completed",
+  "path": "/bin/ipc_worker",
+  "args": [
+    "ipc_worker",
+    "--worker",
+    "1"
+  ],
+  "wait": "fatal_nonzero",
+  "grants": [
+    {
+      "name": "system", "operations": ["lookup"]
+    },
+    {
+      "name": "session", "operations": ["lookup"]
+    }
+  ]
+}

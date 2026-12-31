@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "default": "remount-root",
+  "commands": [
+    {
+      "id": "remount-root",
+      "summary": "Remount the booted system volume read-write until reboot",
+      "kind": "program",
+      "parser": "generated",
+      "aliases": [],
+      "arguments": [],
+      "options": [],
+      "constraints": [],
+      "subcommands": [],
+      "prose": [{"heading": "AUTHORIZATION", "path": "remount-root.md"}],
+      "policy": {
+        "option_mode": "leading",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": false
+      }
+    }
+  ]
+}

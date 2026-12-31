@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "watch",
+  "commands": [
+    {
+      "id": "watch",
+      "summary": "Run a command periodically and display its output",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "watch.md"
+        }
+      ]
+    }
+  ]
+}

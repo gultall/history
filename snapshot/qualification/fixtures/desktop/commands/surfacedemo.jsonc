@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "default": "surfacedemo",
+  "commands": [
+    {
+      "id": "surfacedemo",
+      "summary": "Open an interactive desktop or font demonstration",
+      "kind": "program",
+      "parser": "documentation-only",
+      "aliases": [],
+      "arguments": [{"id": "mode", "metavar": "MODE", "summary": "teal, amber or font", "type": "string", "min": 1, "max": 1}],
+      "options": [],
+      "constraints": [],
+      "subcommands": [],
+      "prose": [{"heading": "DESCRIPTION", "path": "surfacedemo.md"}],
+      "policy": {
+        "option_mode": "leading",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": false
+      }
+    }
+  ]
+}

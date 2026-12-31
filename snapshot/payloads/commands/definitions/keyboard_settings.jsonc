@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "keyboard-settings",
+  "commands": [
+    {
+      "id": "keyboard-settings",
+      "kind": "program",
+      "parser": "documentation-only",
+      "summary": "Set key repeat timing",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "keyboard_settings.md"
+        }
+      ]
+    }
+  ]
+}

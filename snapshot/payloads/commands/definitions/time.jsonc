@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "time",
+  "commands": [
+    {
+      "id": "time",
+      "summary": "Run a command and report its elapsed time",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "time.md"
+        }
+      ]
+    }
+  ]
+}

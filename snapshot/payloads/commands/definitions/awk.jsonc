@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "awk",
+  "commands": [
+    {
+      "id": "awk",
+      "summary": "Scan and process records",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "awk.md"
+        }
+      ]
+    }
+  ]
+}

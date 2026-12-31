@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "default": "checkers",
+  "commands": [
+    {
+      "id": "checkers",
+      "summary": "Play English draughts against the computer",
+      "kind": "program",
+      "parser": "documentation-only",
+      "aliases": [],
+      "arguments": [],
+      "options": [],
+      "constraints": [],
+      "subcommands": [],
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "checkers.md"
+        }
+      ],
+      "policy": {
+        "option_mode": "leading",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": false
+      }
+    }
+  ]
+}

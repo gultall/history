@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "id",
+  "commands": [
+    {
+      "id": "id",
+      "summary": "Display the effective account and authorization tags",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "id.md"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "default": "minesweeper",
+  "commands": [
+    {
+      "id": "minesweeper",
+      "summary": "Find safe squares without hitting a mine",
+      "kind": "program",
+      "parser": "documentation-only",
+      "aliases": [],
+      "arguments": [],
+      "options": [],
+      "constraints": [],
+      "subcommands": [],
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "minesweeper.md"
+        }
+      ],
+      "policy": {
+        "option_mode": "leading",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": false
+      }
+    }
+  ]
+}

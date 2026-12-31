@@ -1,0 +1,10 @@
+# An otter holding a pebble
+$the_cow = <<EOC;
+ $thoughts       _   _
+  $thoughts     (.)_(.)
+       / $eyes  \\
+      (  ..   )
+       \\__$tongue/
+        / (.) \\
+        \\_____/~~
+EOC

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "xargs",
+  "commands": [
+    {
+      "id": "xargs",
+      "summary": "Run commands with arguments read from standard input",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "xargs.md"
+        }
+      ]
+    }
+  ]
+}

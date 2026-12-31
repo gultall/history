@@ -1,0 +1,81 @@
+{
+  // MIME identifiers and display names.
+  "types": {
+    "text/x-lua": "Lua script",
+    "text/x-python": "Python script",
+    "text/javascript": "JavaScript source",
+    "application/pdf": "PDF document",
+    "application/json": "JSON document",
+    "application/jsonc": "JSON with comments",
+    "application/x-sand-sparks": "Sand & Sparks world",
+    "application/x-sunday-drive": "Sunday Drive world",
+    "font/ttf": "TrueType font",
+    "image/bmp": "Bitmap image",
+    "image/gif": "GIF image",
+    "image/jpeg": "JPEG image",
+    "image/png": "PNG image",
+    "image/webp": "WebP image",
+    "text/markdown": "Markdown document",
+    "text/plain": "Plain text"
+  },
+  // Case-insensitive filename suffixes without their leading dot.
+  "extensions": {
+    "lua": "text/x-lua",
+    "py": "text/x-python",
+    "js": "text/javascript",
+    "mjs": "text/javascript",
+    "pdf": "application/pdf",
+    "bmp": "image/bmp",
+    "gif": "image/gif",
+    "jpeg": "image/jpeg",
+    "jpg": "image/jpeg",
+    "json": "application/json",
+    "jsonc": "application/jsonc",
+    "markdown": "text/markdown",
+    "md": "text/markdown",
+    "png": "image/png",
+    "sparks": "application/x-sand-sparks",
+    "sunday": "application/x-sunday-drive",
+    "ttf": "font/ttf",
+    "txt": "text/plain",
+    "webp": "image/webp"
+  },
+  // MIME artwork uses gallery IDs from /usr/icons.
+  "icons": {
+    "text/x-lua": "file-lua",
+    "text/x-python": "file-python",
+    "text/javascript": "file-javascript",
+    "application/pdf": "file-pdf",
+    "application/json": "file-json",
+    "application/jsonc": "file-json",
+    "application/x-sand-sparks": "sand-sparks",
+    "application/x-sunday-drive": "sunday-drive",
+    "font/ttf": "file-font",
+    "image/bmp": "file-image",
+    "image/gif": "file-image",
+    "image/jpeg": "file-image",
+    "image/png": "file-image",
+    "image/webp": "file-image",
+    "text/markdown": "file-markdown",
+    "text/plain": "text-file"
+  },
+  // Desktop launcher descriptor paths.
+  "defaults": {
+    "text/x-lua": "/usr/launcher/editor.jsonc",
+    "text/x-python": "/usr/launcher/editor.jsonc",
+    "text/javascript": "/usr/launcher/editor.jsonc",
+    "application/pdf": "/usr/launcher/pdf-viewer.jsonc",
+    "application/json": "/usr/launcher/json-editor.jsonc",
+    "application/jsonc": "/usr/launcher/json-editor.jsonc",
+    "application/x-sand-sparks": "/usr/launcher/sand-sparks.jsonc",
+    "application/x-sunday-drive": "/usr/launcher/sunday-drive.jsonc",
+    "font/ttf": "/usr/launcher/font-viewer.jsonc",
+    "image/bmp": "/usr/launcher/image-viewer.jsonc",
+    "image/gif": "/usr/launcher/image-viewer.jsonc",
+    "image/jpeg": "/usr/launcher/image-viewer.jsonc",
+    "image/png": "/usr/launcher/image-viewer.jsonc",
+    "image/webp": "/usr/launcher/image-viewer.jsonc",
+    "text/markdown": "/usr/launcher/editor.jsonc",
+    "text/plain": "/usr/launcher/editor.jsonc"
+  }
+}

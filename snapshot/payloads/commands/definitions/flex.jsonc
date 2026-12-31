@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "flex",
+  "commands": [
+    {
+      "id": "flex",
+      "summary": "Generate a C scanner from Lex rules",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "flex.md"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "m4",
+  "commands": [
+    {
+      "id": "m4",
+      "summary": "Expand macros with GNU m4",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "m4.md"
+        }
+      ]
+    }
+  ]
+}

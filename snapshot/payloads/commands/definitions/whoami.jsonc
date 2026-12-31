@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "whoami",
+  "commands": [
+    {
+      "id": "whoami",
+      "summary": "Print the effective account name",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "whoami.md"
+        }
+      ]
+    }
+  ]
+}

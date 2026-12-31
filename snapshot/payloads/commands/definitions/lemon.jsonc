@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "lemon",
+  "commands": [
+    {
+      "id": "lemon",
+      "summary": "Generate a C parser from a Lemon grammar",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "lemon.md"
+        }
+      ]
+    }
+  ]
+}

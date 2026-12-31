@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "default": "folder-action",
+  "commands": [
+    {
+      "id": "folder-action",
+      "kind": "program",
+      "parser": "documentation-only",
+      "summary": "List or execute actions declared by a folder",
+      "subcommands": [
+        {
+          "id": "list",
+          "parser": "documentation-only",
+          "summary": "List actions, the default and the folder's quarantine state",
+          "arguments": [{"id": "path", "metavar": "PATH", "summary": "Folder pathname", "type": "string", "min": 1, "max": 1}]
+        },
+        {
+          "id": "execute",
+          "parser": "documentation-only",
+          "summary": "Execute exactly one named or default action",
+          "arguments": [{"id": "path", "metavar": "PATH", "summary": "Folder pathname", "type": "string", "min": 1, "max": 1}],
+          "options": [
+            {"id": "name", "long": "name", "type": "string", "metavar": "NAME", "summary": "Choose this exact action name"},
+            {"id": "default", "long": "default", "type": "flag", "summary": "Choose the folder's default action"}
+          ],
+          "constraints": [{"exclusive": ["name", "default"]}]
+        }
+      ],
+      "prose": [{"heading": "DESCRIPTION", "path": "folder_action.md"}]
+    }
+  ]
+}

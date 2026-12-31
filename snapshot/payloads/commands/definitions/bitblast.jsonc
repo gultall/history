@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "default": "bitblast",
+  "commands": [
+    {
+      "id": "bitblast",
+      "summary": "Install Gultall from the live installer image",
+      "kind": "program",
+      "parser": "documentation-only",
+      "aliases": [],
+      "arguments": [],
+      "options": [],
+      "constraints": [],
+      "subcommands": [],
+      "prose": [{"heading": "DESCRIPTION", "path": "bitblast.md"}],
+      "policy": {
+        "option_mode": "leading",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": false
+      }
+    }
+  ]
+}

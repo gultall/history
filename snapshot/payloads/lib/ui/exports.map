@@ -1,0 +1,4 @@
+{
+    global: gultall_ui_v1_*;
+    local: *;
+};

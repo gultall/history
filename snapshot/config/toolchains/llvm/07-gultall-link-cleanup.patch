@@ -1,0 +1,28 @@
+--- a/clang/lib/Driver/Driver.cpp
++++ b/clang/lib/Driver/Driver.cpp
+@@ -2274,6 +2274,16 @@
+     const Command *FailingCommand = CmdPair.second;
+-
++
++    const Tool &FailingTool = FailingCommand->getCreator();
+     // Remove result files if we're not saving temps.
+-    if (!isSaveTempsEnabled()) {
++    bool LinkerOwnsOutput = false;
++#ifdef __gultall__
++    // Native LLD stages regular outputs and owns publication and cleanup.
++    // The final pathname may still name a previous build. Compilation
++    // separately tracks and cleans driver temporaries.
++    LinkerOwnsOutput = FailingTool.isLinkJob() &&
++                       FailingTool.getToolChain().getTriple().getOS() ==
++                           llvm::Triple::Gultall;
++#endif
++    if (!isSaveTempsEnabled() && !LinkerOwnsOutput) {
+       const JobAction *JA = cast<JobAction>(&FailingCommand->getSource());
+       C.CleanupFileMap(C.getResultFiles(), JA, true);
+@@ -2298,6 +2308,4 @@
+     // in other tools are less common, and they generally have worse
+     // diagnostics, so always print the diagnostic there.
+-    const Tool &FailingTool = FailingCommand->getCreator();
+-
+     if (!FailingCommand->getCreator().hasGoodDiagnostics() || CommandRes != 1) {
+       // FIXME: See FIXME above regarding result code interpretation.

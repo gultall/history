@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "system-properties",
+  "commands": [
+    {
+      "id": "system-properties",
+      "kind": "program",
+      "parser": "documentation-only",
+      "summary": "View system and hardware information",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "system_properties.md"
+        }
+      ]
+    }
+  ]
+}

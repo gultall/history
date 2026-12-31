@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "default": "summit-stacks",
+  "commands": [
+    {
+      "id": "summit-stacks",
+      "summary": "Build four solitaire suit foundations",
+      "kind": "program",
+      "parser": "documentation-only",
+      "aliases": [],
+      "arguments": [],
+      "options": [],
+      "constraints": [],
+      "subcommands": [],
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "summit_stacks.md"
+        }
+      ],
+      "policy": {
+        "option_mode": "leading",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": false
+      }
+    }
+  ]
+}

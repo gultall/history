@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "startup": "completed",
+  "path": "/bin/filesystem_rust",
+  "args": [
+    "filesystem_rust"
+  ],
+  "wait": "fatal_nonzero",
+  "grants": []
+}

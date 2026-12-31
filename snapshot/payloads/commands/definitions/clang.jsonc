@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "default": "clang",
+  "commands": [
+    {
+      "id": "clang",
+      "summary": "Compile C and C++ programs for Gultall",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "clang.md"
+        }
+      ],
+      "aliases": [
+        "clang++"
+      ]
+    }
+  ]
+}

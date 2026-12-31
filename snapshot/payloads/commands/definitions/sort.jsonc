@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "default": "sort",
+  "commands": [
+    {
+      "id": "sort",
+      "summary": "Sort whole input records",
+      "kind": "program",
+      "parser": "generated",
+      "aliases": [],
+      "arguments": [
+        {
+          "id": "file",
+          "metavar": "FILE",
+          "summary": "File",
+          "type": "string",
+          "min": 0,
+          "max": null
+        }
+      ],
+      "options": [
+        {
+          "id": "reverse",
+          "short": "r",
+          "summary": "Reverse ordering",
+          "type": "flag",
+          "default": false,
+          "repeatable": false
+        },
+        {
+          "id": "unique",
+          "short": "u",
+          "summary": "Output only one record per comparison key",
+          "type": "flag",
+          "default": false,
+          "repeatable": false
+        },
+        {
+          "id": "check",
+          "short": "c",
+          "summary": "Check ordering and diagnose disorder",
+          "type": "flag",
+          "default": false,
+          "repeatable": false
+        },
+        {
+          "id": "quiet-check",
+          "short": "C",
+          "summary": "Check ordering quietly",
+          "type": "flag",
+          "default": false,
+          "repeatable": false
+        },
+        {
+          "id": "numeric",
+          "short": "n",
+          "summary": "Order by leading signed decimal integer",
+          "type": "flag",
+          "default": false,
+          "repeatable": false
+        },
+        {
+          "id": "ignore-case",
+          "short": "f",
+          "summary": "Fold ASCII case",
+          "type": "flag",
+          "default": false,
+          "repeatable": false
+        },
+        {
+          "id": "blanks",
+          "short": "b",
+          "summary": "Ignore leading and trailing ASCII whitespace",
+          "type": "flag",
+          "default": false,
+          "repeatable": false
+        },
+        {
+          "id": "stable",
+          "short": "s",
+          "summary": "Retain input order for equal keys",
+          "type": "flag",
+          "default": false,
+          "repeatable": false
+        },
+        {
+          "id": "zero",
+          "short": "z",
+          "summary": "Use NUL-delimited records",
+          "type": "flag",
+          "default": false,
+          "repeatable": false
+        },
+        {
+          "id": "output",
+          "short": "o",
+          "summary": "Write results to a file",
+          "type": "string",
+          "repeatable": false,
+          "metavar": "FILE"
+        }
+      ],
+      "constraints": [],
+      "subcommands": [],
+      "prose": [
+        {
+          "heading": "NOTES",
+          "path": "sort.md"
+        }
+      ],
+      "policy": {
+        "option_mode": "intermixed",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+{
+  "name": "Welcome",
+  "executable": "/etc/login.d/welcome"
+}

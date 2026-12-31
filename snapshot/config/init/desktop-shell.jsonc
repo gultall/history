@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "path": "/bin/desktop-shell",
+  "args": [
+    "desktop-shell"
+  ],
+  "scope": "login",
+  "start": "desktop-attachment",
+  "wait": "respawn",
+  "grants": [
+    {
+      "name": "desktop-shell-channel"
+    }
+  ],
+  "after": [
+    {
+      "service": "desktop",
+      "ready": "private-attachment"
+    }
+  ],
+  "binds_to": [
+    {
+      "service": "desktop",
+      "ready": "private-attachment"
+    }
+  ]
+}

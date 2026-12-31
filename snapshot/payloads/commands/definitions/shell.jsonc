@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "default": "shell",
+  "commands": [
+    {
+      "id": "shell",
+      "summary": "Run a Gultall shell script or open an interactive shell",
+      "kind": "program",
+      "parser": "documentation-only",
+      "options": [
+        {"id": "run", "long": "run", "type": "string", "metavar": "DIRECTORY",
+         "summary": "Start PROGRAM with literal arguments before the first prompt"},
+        {"id": "command", "short": "c", "metavar": "COMMAND", "summary": "Evaluate a command string without reading a script file", "type": "string"}
+      ],
+      "arguments": [
+        {"id": "script", "metavar": "SCRIPT", "summary": "Path to the text script", "type": "string", "min": 1, "max": 1},
+        {"id": "arg", "metavar": "ARG", "summary": "Argument available as a positional parameter", "type": "string", "min": 0, "max": null}
+      ],
+      "prose": [{"heading": "DESCRIPTION", "path": "shell.md"}],
+      "policy": {
+        "option_mode": "literal",
+        "double_dash": "operand",
+        "unknown_option": "operand",
+        "short_clusters": false
+      }
+    }
+  ]
+}

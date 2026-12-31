@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "default": "command_fixture",
+  "commands": [
+    {
+      "id": "command_fixture",
+      "summary": "Generated parser qualification fixture",
+      "kind": "dispatcher",
+      "aliases": [
+        "fixture-alias"
+      ],
+      "parser": "generated",
+      "policy": {
+        "option_mode": "intermixed",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": true
+      },
+      "arguments": [],
+      "options": [
+        {
+          "id": "a",
+          "long": "a",
+          "short": "a",
+          "type": "flag",
+          "summary": "a",
+          "default": true,
+          "repeatable": false
+        },
+        {
+          "id": "b",
+          "long": "b",
+          "short": "b",
+          "type": "flag",
+          "summary": "b",
+          "default": true,
+          "repeatable": false
+        },
+        {
+          "id": "c",
+          "long": "c",
+          "short": "c",
+          "type": "flag",
+          "summary": "c",
+          "default": true,
+          "repeatable": false
+        },
+        {
+          "id": "number",
+          "long": "number",
+          "short": "n",
+          "type": "u64",
+          "summary": "Checked numeric value",
+          "default": 10,
+          "repeatable": false
+        }
+      ],
+      "constraints": [
+        {
+          "exclusive": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "requires": {
+            "option": "c",
+            "all": [
+              "a"
+            ]
+          }
+        }
+      ],
+      "subcommands": [
+        {
+          "id": "run",
+          "summary": "Show parsed effective values and explicit counts",
+          "parser": "generated",
+          "policy": {
+            "option_mode": "intermixed",
+            "double_dash": "terminator",
+            "unknown_option": "error",
+            "short_clusters": true
+          },
+          "arguments": [
+            {
+              "id": "items",
+              "metavar": "ITEM",
+              "summary": "Literal operands",
+              "type": "string",
+              "min": 0,
+              "max": null
+            }
+          ],
+          "options": [
+            {
+              "id": "a",
+              "long": "a",
+              "short": "a",
+              "type": "flag",
+              "summary": "a",
+              "default": true,
+              "repeatable": false
+            },
+            {
+              "id": "b",
+              "long": "b",
+              "short": "b",
+              "type": "flag",
+              "summary": "b",
+              "default": true,
+              "repeatable": false
+            },
+            {
+              "id": "c",
+              "long": "c",
+              "short": "c",
+              "type": "flag",
+              "summary": "c",
+              "default": true,
+              "repeatable": false
+            },
+            {
+              "id": "number",
+              "long": "number",
+              "short": "n",
+              "type": "u64",
+              "summary": "Checked numeric value",
+              "default": 10,
+              "repeatable": false
+            }
+          ],
+          "constraints": [
+            {
+              "exclusive": [
+                "a",
+                "b"
+              ]
+            },
+            {
+              "requires": {
+                "option": "c",
+                "all": [
+                  "a"
+                ]
+              }
+            }
+          ],
+          "subcommands": [],
+          "prose": []
+        }
+      ],
+      "prose": [
+        {
+          "heading": "SAFETY",
+          "path": "command_fixture.md"
+        }
+      ]
+    },
+    {
+      "id": "fixture-cat",
+      "summary": "Documentation-only applet",
+      "kind": "applet",
+      "aliases": [
+        "fixture-kitty"
+      ],
+      "parser": "documentation-only",
+      "arguments": [],
+      "options": [],
+      "constraints": [],
+      "subcommands": [],
+      "prose": []
+    }
+  ]
+}

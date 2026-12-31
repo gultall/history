@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "lua",
+  "commands": [
+    {
+      "id": "lua",
+      "summary": "Run Lua scripts and bytecode",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "lua.md"
+        }
+      ]
+    }
+  ]
+}

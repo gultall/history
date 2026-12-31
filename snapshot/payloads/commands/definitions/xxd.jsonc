@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "xxd",
+  "commands": [
+    {
+      "id": "xxd",
+      "summary": "Display a file or stream in hexadecimal",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "xxd.md"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "scopeName": "source.python",
+  "patterns": [
+    { "name": "comment.line", "match": "#.*" },
+    { "name": "string.quoted.multi", "begin": "(?i:[rubf]{0,2})(\"\"\"|''')", "end": "\\1",
+      "patterns": [{ "name": "constant.character.escape", "match": "\\\\." }] },
+    { "name": "string.quoted", "begin": "(?i:[rubf]{0,2})(['\"])", "end": "\\1|$",
+      "patterns": [{ "name": "constant.character.escape", "match": "\\\\." }] },
+    { "match": "\\b(def|class)\\s+(\\w+)", "captures": {
+        "1": { "name": "keyword" }, "2": { "name": "entity.name" } } },
+    { "name": "keyword", "match": "\\b(and|as|assert|async|await|break|case|class|continue|def|del|elif|else|except|finally|for|from|global|if|import|in|is|lambda|match|nonlocal|not|or|pass|raise|return|try|while|with|yield)\\b" },
+    { "name": "constant.language", "match": "\\b(True|False|None|Ellipsis|NotImplemented)\\b" },
+    { "name": "constant.numeric", "match": "(?i:\\b(?:0x[\\da-f_]+|0b[01_]+|0o[0-7_]+)|(?<!\\w)(?:\\d[\\d_]*(?:\\.[\\d_]*)?|\\.\\d[\\d_]*)(?:e[+-]?[\\d_]+)?j?)" },
+    { "name": "support.function", "match": "@[\\w.]+|\\b\\w+(?=\\s*\\()" }
+  ]
+}

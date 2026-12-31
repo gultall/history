@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "default": "lspci",
+  "commands": [
+    {
+      "id": "lspci",
+      "kind": "program",
+      "summary": "List PCI devices detected at boot",
+      "parser": "documentation-only",
+      "options": [
+        {"id": "numeric", "short": "n", "type": "flag", "summary": "Print numeric IDs only. Use -nn for both names and IDs."},
+        {"id": "help", "short": "h", "long": "help", "type": "flag", "summary": "Print usage and exit"}
+      ],
+      "prose": [{"heading": "DESCRIPTION", "path": "lspci.md"}]
+    }
+  ]
+}

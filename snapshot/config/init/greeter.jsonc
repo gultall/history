@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "path": "/bin/greeter",
+  "args": [
+    "greeter"
+  ],
+  "scope": "request",
+  "start": "greeter-request",
+  "wait": "once",
+  "grants": [
+    {
+      "name": "greeter-request"
+    }
+  ]
+}

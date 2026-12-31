@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "default": "pdf-viewer",
+  "commands": [
+    {
+      "id": "pdf-viewer",
+      "summary": "Read a local PDF document",
+      "kind": "program",
+      "parser": "documentation-only",
+      "aliases": [],
+      "arguments": [
+        {"id": "path", "metavar": "PATH", "type": "string", "min": 0, "max": 1,
+         "summary": "PDF file"}
+      ],
+      "options": [],
+      "constraints": [],
+      "subcommands": [],
+      "prose": [{"heading": "DESCRIPTION", "path": "pdf_viewer.md"}],
+      "policy": {
+        "option_mode": "leading",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": false
+      }
+    }
+  ]
+}

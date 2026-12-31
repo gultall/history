@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "control-panel",
+  "commands": [
+    {
+      "id": "control-panel",
+      "kind": "program",
+      "parser": "documentation-only",
+      "summary": "Open the desktop settings directory",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "control_panel.md"
+        }
+      ]
+    }
+  ]
+}

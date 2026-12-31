@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "default": "font-viewer",
+  "commands": [
+    {
+      "id": "font-viewer",
+      "summary": "Preview TrueType fonts and inspect their Unicode coverage",
+      "kind": "program",
+      "parser": "documentation-only",
+      "aliases": [],
+      "arguments": [
+        {"id": "path", "metavar": "PATH", "type": "string", "min": 0, "max": 1,
+         "summary": "TrueType file to open"}
+      ],
+      "options": [],
+      "constraints": [],
+      "subcommands": [],
+      "prose": [{"heading": "DESCRIPTION", "path": "font_viewer.md"}],
+      "policy": {
+        "option_mode": "leading",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": false
+      }
+    }
+  ]
+}

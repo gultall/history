@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "samu",
+  "commands": [
+    {
+      "id": "samu",
+      "summary": "Run incremental Ninja builds with Samurai",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "samu.md"
+        }
+      ]
+    }
+  ]
+}

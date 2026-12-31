@@ -1,0 +1,64 @@
+// Gultall command definition, version 1.
+{
+  "version": 1,
+  "default": "wc",
+  "commands": [
+    {
+      "id": "wc",
+      "summary": "Count lines, words and bytes",
+      "kind": "program",
+      "parser": "generated",
+      "aliases": [],
+      "arguments": [
+        {
+          "id": "file",
+          "metavar": "FILE",
+          "summary": "file",
+          "type": "string",
+          "min": 0,
+          "max": null
+        }
+      ],
+      "options": [
+        {
+          "id": "lines",
+          "short": "l",
+          "type": "flag",
+          "summary": "Print line count",
+          "default": false,
+          "repeatable": true
+        },
+        {
+          "id": "words",
+          "short": "w",
+          "type": "flag",
+          "summary": "Print word count",
+          "default": false,
+          "repeatable": true
+        },
+        {
+          "id": "bytes",
+          "short": "c",
+          "type": "flag",
+          "summary": "Print byte count",
+          "default": false,
+          "repeatable": true
+        }
+      ],
+      "constraints": [],
+      "subcommands": [],
+      "prose": [
+        {
+          "heading": "NOTES",
+          "path": "wc.md"
+        }
+      ],
+      "policy": {
+        "option_mode": "leading",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": true
+      }
+    }
+  ]
+}

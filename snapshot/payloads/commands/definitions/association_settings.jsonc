@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "default": "file-associations",
+  "commands": [{
+    "id": "file-associations",
+    "kind": "program",
+    "parser": "documentation-only",
+    "summary": "View and manage your desktop file associations",
+    "prose": [{"heading": "DESCRIPTION", "path": "association_settings.md"}]
+  }]
+}

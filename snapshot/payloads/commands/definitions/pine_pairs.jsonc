@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "default": "pine-pairs",
+  "commands": [
+    {
+      "id": "pine-pairs",
+      "summary": "Match pairs to clear a solitaire tableau",
+      "kind": "program",
+      "parser": "documentation-only",
+      "aliases": [],
+      "arguments": [],
+      "options": [],
+      "constraints": [],
+      "subcommands": [],
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "pine_pairs.md"
+        }
+      ],
+      "policy": {
+        "option_mode": "leading",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": false
+      }
+    }
+  ]
+}

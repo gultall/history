@@ -1,0 +1,989 @@
+# Compile the complete operating system image.
+build:
+    python3 tools/gultall.py build
+
+# Build the production GPT image with read-only system and writable data.
+build-system:
+    python3 tools/gultall.py build --system
+
+[positional-arguments]
+run-system cpu="4" ram="4G" display="auto":
+    python3 tools/gultall.py run --system --cpus "$1" --ram "$2" --display "$3"
+
+# Compare Editor launch and input latency on installed images.
+[positional-arguments]
+qualify-editor-time +options:
+    python3 tools/qualify_boot_time.py --editor-only "$@"
+
+qualify-m31f *options:
+    python3 tools/qualify_m31f.py {{options}}
+
+qualify-m25a:
+    python3 tools/qualify_m25a.py
+
+# Qualify the real share using the current production system image.
+qualify-m25b *options:
+    python3 tools/qualify_m25b.py {{options}}
+
+qualify-m26 *options:
+    python3 tools/qualify_m26.py {{options}}
+
+# Exercise symbolic links on the historical M28a system image.
+qualify-m28a *options:
+    python3 tools/qualify_m28a.py {{options}}
+
+# Qualify both production layouts, recovery, and the optional host export.
+qualify-m28b *options:
+    python3 tools/qualify_m28b.py {{options}}
+
+qualify-m28c *options:
+    python3 tools/qualify_m28c.py {{options}}
+
+qualify-m28d *options:
+    python3 tools/qualify_m28d.py {{options}}
+
+qualify-m28e *options:
+    python3 tools/qualify_m28e.py {{options}}
+
+# Qualify disk preparation, persistence and DMA timeout on USB-booted QEMU.
+qualify-m29a *options:
+    python3 tools/qualify_m29a.py {{options}}
+
+# Verify full-volume inspection, native replay and salvage on USB-booted QEMU.
+qualify-m29b *options:
+    python3 tools/qualify_m29b.py {{options}}
+
+# Exercise staged free-space GPT additions on a USB-booted system.
+qualify-m29c *options:
+    python3 tools/qualify_m29c.py {{options}}
+
+# Verify production GPT and filesystem maintenance and probe the block ioctl ABI.
+qualify-m29d *options:
+    python3 tools/qualify_m29d.py {{options}}
+
+qualify-m30a *options:
+    python3 tools/qualify_m30a.py {{options}}
+
+# Exercise M38b on an installed image and enrolled data fixture.
+qualify-m38b *options:
+    python3 tools/qualify_m38b.py {{options}}
+
+# Run one M32a qualification phase. Append --help for its fixture arguments.
+[positional-arguments]
+qualify-m32a phase *options:
+    case "$1" in install) script=qualify_m30a ;; installer-faults) script=qualify_m30a_corrections ;; accounts|login|greeter|settings|retained|power|keyboard) script="qualify_m32a_$1" ;; *) echo "M32a phases are install, installer-faults, accounts, login, greeter, settings, retained, power and keyboard" >&2; exit 2 ;; esac; shift; python3 "tools/$script.py" "$@"
+
+# Test greeter snapshot retry and report delivery against the native ABI.
+test-greeter-input:
+    mkdir -p build
+    rustc --edition 2024 --crate-type=rlib --crate-name gultall_syscall payloads/lib/gultall.rs -o build/libgultall_greeter_test_syscall.rlib
+    rustc --edition 2024 --crate-type=rlib --crate-name gultall_text payloads/lib/text.rs -o build/libgultall_greeter_test_text.rlib
+    rustc --edition 2024 --crate-type=rlib --crate-name gultall_settings --extern gultall_syscall=build/libgultall_greeter_test_syscall.rlib payloads/lib/settings.rs -o build/libgultall_greeter_test_settings.rlib
+    rustc --edition 2024 --test --extern gultall_settings=build/libgultall_greeter_test_settings.rlib --extern gultall_syscall=build/libgultall_greeter_test_syscall.rlib --extern gultall_text=build/libgultall_greeter_test_text.rlib payloads/greeter.rs -o build/greeter-input-test
+    build/greeter-input-test
+
+qualify-m36a *options:
+    python3 tools/qualify_m36a.py {{options}}
+
+qualify-m40g *options:
+    python3 tools/qualify_m40g.py {{options}}
+
+qualify-m36b *options:
+    python3 tools/qualify_m36b.py {{options}}
+
+qualify-m36b-locks *options:
+    python3 tools/qualify_m36b_locks.py {{options}}
+
+qualify-m34d *options:
+    python3 tools/qualify_m34d.py {{options}}
+
+qualify-m40b-status *options:
+    python3 tools/qualify_m40b_status.py {{options}}
+
+qualify-m40b-tray *options:
+    python3 tools/qualify_m40b_tray.py {{options}}
+
+qualify-m40b-clock-settings *options:
+    python3 tools/qualify_m40b_clock_settings.py {{options}}
+
+[positional-arguments]
+qualify-m40c *options:
+    python3 tools/qualify_m40c.py "$@"
+
+[positional-arguments]
+qualify-m40d *options:
+    python3 tools/qualify_m40d.py "$@"
+
+[positional-arguments]
+qualify-m40e *options:
+    python3 tools/qualify_m40e.py "$@"
+
+[positional-arguments]
+qualify-m40f *options:
+    python3 tools/qualify_m40f.py "$@"
+
+[positional-arguments]
+qualify-m40f-faces *options:
+    python3 tools/qualify_m40f_faces.py "$@"
+
+# Drive the installed User Manager, greeter and File Manager from real guest input.
+qualify-m42c *options:
+    python3 tools/qualify_m42c.py {{options}}
+
+# Drive graphical Run As and inspect the installed guest's file and audit evidence.
+qualify-m42d *options:
+    python3 tools/qualify_m42d.py {{options}}
+
+# Qualify M42e durable ext4 commits, rolling recovery, log pressure, and faults.
+qualify-m42e *options:
+    python3 tools/qualify_fs006.py {{options}}
+
+# Exercise Control Panel and settings in an installed guest.
+qualify-m43a *options:
+    python3 tools/qualify_m43a.py {{options}}
+
+# Exercise M43b System and input preferences on an installed desktop.
+qualify-m43b *options:
+    python3 tools/qualify_m43b.py {{options}}
+
+test-smbios:
+    mkdir -p build
+    rustc --edition 2024 --test kernel/src/smbios/table.rs -o build/m43d-parser
+    build/m43d-parser
+
+qualify-m43c *options:
+    python3 tools/qualify_m43c.py {{options}}
+
+qualify-m43d *options:
+    python3 tools/qualify_m43d.py {{options}}
+
+qualify-m44 phase *options:
+    case "$1" in recovery|power) phase="$1" ;; *) echo "M44 phases are recovery and power" >&2; exit 2 ;; esac; shift; python3 "tools/qualify_m44_$phase.py" "$@"
+
+qualify-m44b *options:
+    python3 tools/qualify_m44b.py {{options}}
+
+qualify-m44b-panel *options:
+    python3 tools/qualify_m44b_panel.py {{options}}
+
+qualify-m44c *options:
+    python3 tools/qualify_m44c.py {{options}}
+
+test-m44-panel:
+    mkdir -p build
+    rustc --edition 2024 --test kernel/src/panel_backlight/policy.rs -o build/test-m44-panel
+    build/test-m44-panel
+
+test-usb-bot:
+    mkdir -p build
+    CARGO_PROFILE_DEV_PANIC=unwind cargo build -p gultall-core --target-dir build/usb-bot-test
+    rustc --edition 2024 --test --extern gultall_core=build/usb-bot-test/debug/libgultall_core.rlib -L dependency=build/usb-bot-test/debug/deps tools/usb_bot_test.rs -o build/test-usb-bot
+    build/test-usb-bot
+
+test-usb-uas: test-usb-bot
+    rustc --edition 2024 --test --extern gultall_core=build/usb-bot-test/debug/libgultall_core.rlib -L dependency=build/usb-bot-test/debug/deps tools/usb_uas_test.rs -o build/test-usb-uas
+    build/test-usb-uas
+
+test-usb-hub-ownership:
+    mkdir -p build
+    CARGO_PROFILE_DEV_PANIC=unwind cargo build -p gultall-core --target-dir build/usb-bot-test
+    rustc --edition 2024 --test --extern gultall_core=build/usb-bot-test/debug/libgultall_core.rlib -L dependency=build/usb-bot-test/debug/deps tools/usb_hub_ownership_test.rs -o build/test-usb-hub-ownership
+    build/test-usb-hub-ownership
+
+# Exercise boot recovery, keyboardless fallback and panic diagnostics.
+qualify-boot-splash output *options:
+    python3 tools/qualify_boot_splash.py build/gultall-system.img {{output}} {{options}}
+
+# Verify the Gultall splash, Escape, and an installed graphical sign-in.
+qualify-m35 *options:
+    python3 tools/qualify_m35.py {{options}}
+
+# Exercise shell editing, foreground input, and the staged Rust evaluator.
+qualify-m31a *options:
+    python3 tools/qualify_m31a.py {{options}}
+
+qualify-m31b *options:
+    python3 tools/qualify_m31b.py {{options}}
+
+qualify-m31c *options:
+    python3 tools/qualify_m31c.py {{options}}
+
+qualify-m31g *options:
+    python3 tools/qualify_m31g.py {{options}}
+
+qualify-m31h *options:
+    python3 tools/qualify_m31h.py {{options}}
+
+qualify-m31i *options:
+    python3 tools/qualify_m31i.py {{options}}
+
+qualify-m31j *options:
+    python3 tools/qualify_m31j.py {{options}}
+
+qualify-cowsay *options:
+    python3 tools/qualify_cowsay.py {{options}}
+
+test-cowsay:
+    mkdir -p build
+    rustc --edition 2024 --test vendor/rust-cowsay/render.rs -o build/cowsay_test
+    build/cowsay_test
+
+qualify-m31d *options:
+    python3 tools/qualify_m31d.py {{options}}
+
+qualify-m31e *options:
+    python3 tools/qualify_m31e.py {{options}}
+
+[positional-arguments]
+run cpu="4" ram="4G":
+    python3 tools/gultall.py run --cpus "$1" --ram "$2"
+
+# Build normal Gultall and flash a confirmed, unmounted whole USB disk (Linux).
+[positional-arguments]
+flash device:
+    python3 tools/flash_gultall.py "$1"
+
+test:
+    cargo test -p gultall-core
+    python3 -m unittest discover -s tools -p 'test_*.py'
+
+test-cpu-samples:
+    mkdir -p build
+    rustc --edition 2024 --test kernel/src/system_reports/cpu_samples.rs -o build/test-cpu-samples
+    build/test-cpu-samples
+
+fmt:
+    rustfmt --edition 2024 --check tools/rust_std/*.rs payloads/qualification/rust_std.rs
+    cargo fmt --all -- --check
+    rustfmt --edition 2024 --check payloads/lib/gultall.rs payloads/environment.rs payloads/process.rs payloads/graphics_probe.rs
+    rustfmt --edition 2024 --check payloads/init.rs payloads/compositor.rs payloads/desktop_shell.rs payloads/appearance.rs payloads/qualification/surfacedemo.rs payloads/terminal.rs payloads/editor.rs payloads/find_window.rs payloads/file_manager.rs payloads/greeter.rs payloads/lib/text.rs payloads/lib/settings.rs tools/terminal_grid_test.rs tools/editor_buffer_test.rs payloads/qualification/task_action_probe.rs
+    rustfmt --edition 2024 --check payloads/bitblast.rs payloads/login_actions.rs payloads/runasd.rs payloads/crashd.rs payloads/welcome.rs payloads/mountd.rs
+    rustfmt --edition 2024 --check payloads/card_games.rs tools/card_games_test.rs payloads/board_games.rs tools/board_games_test.rs payloads/sand_sparks.rs tools/sand_sparks_test.rs
+    rustfmt --edition 2024 --config skip_children=true --check payloads/sunday_drive.rs payloads/sunday_drive/*.rs payloads/sunday_drive/world/*.rs tools/sunday_drive_test.rs
+    rustfmt --edition 2024 --check payloads/pdf_viewer.rs payloads/pdf_render/build.rs payloads/pdf_render/src/main.rs payloads/image_viewer.rs payloads/font_viewer.rs payloads/clipboard_prefs.rs payloads/clipboard_viewer.rs payloads/json_editor.rs payloads/hex_editor.rs payloads/calculator.rs payloads/paint.rs payloads/stickers.rs payloads/resource_monitor.rs payloads/user_manager.rs payloads/fetch.rs payloads/lspci.rs payloads/lsusb.rs payloads/folder_action.rs payloads/open.rs payloads/association_settings.rs
+    rustfmt --edition 2024 --check payloads/lib/ui.rs payloads/ui_dialogs.rs
+    rustfmt --edition 2024 --check payloads/password_probe.rs
+    rustfmt --edition 2024 --check payloads/qualification/tray_probe.rs payloads/qualification/panel_probe.rs payloads/qualification/stat_v6_probe.rs payloads/date_time_settings.rs payloads/control_panel.rs payloads/automatic_login_settings.rs payloads/system_properties.rs payloads/keyboard_settings.rs payloads/mouse_settings.rs payloads/power_settings.rs
+    rustfmt --edition 2024 --check tools/live_accounts.rs
+    rustfmt --edition 2024 --check payloads/shell.rs
+    rustfmt --edition 2024 --check vendor/rust-cowsay/render.rs
+    rustfmt --edition 2024 --check payloads/lib/posix/gultall_posix.rs payloads/posix_probe.rs
+
+lint:
+    cargo clippy --locked --manifest-path payloads/pdf_render/Cargo.toml --target-dir build/host-pdf --release --all-targets -- -D warnings
+    python3 tools/gultall.py payloads --qualification
+    RUSTC_BOOTSTRAP=1 clippy-driver --edition=2024 -Zunstable-options --target config/toolchains/x86_64-unknown-gultall.json --sysroot build/rust-std --emit=metadata payloads/qualification/rust_std.rs -o build/rust_std.rmeta -D warnings -D clippy::undocumented_unsafe_blocks
+    set -e; for program in lspci lsusb; do RUSTC_BOOTSTRAP=1 clippy-driver --edition=2024 -Zunstable-options --target config/toolchains/x86_64-unknown-gultall.json --sysroot build/rust-std --emit=metadata --extern gultall_syscall=build/rust-std/libgultall_syscall.rlib "payloads/$program.rs" -o "build/$program.rmeta" -D warnings -D clippy::undocumented_unsafe_blocks; done
+    clippy-driver --edition=2024 --crate-type=rlib --crate-name gultall_syscall --target x86_64-unknown-none payloads/lib/gultall.rs -o build/libgultall_syscall_lint.rlib -D warnings -D clippy::undocumented_unsafe_blocks
+    clippy-driver --edition=2024 --crate-type=staticlib --target x86_64-unknown-none -C panic=abort --extern gultall_syscall=build/libgultall_syscall_lint.rlib payloads/password_probe.rs -o build/password_probe_lint.a -D warnings -D clippy::undocumented_unsafe_blocks
+    clippy-driver --edition=2024 --crate-type=staticlib --target x86_64-unknown-none -C panic=abort --extern gultall_syscall=build/libgultall_syscall_lint.rlib vendor/rust-cowsay/render.rs -o build/cowsay_lint.a -D warnings -D clippy::undocumented_unsafe_blocks
+    clippy-driver --edition=2024 --crate-type=rlib --crate-name gultall_posix --target x86_64-unknown-none payloads/lib/posix/gultall_posix.rs -o build/libgultall_posix_lint.rlib -D warnings -D clippy::undocumented_unsafe_blocks
+    clippy-driver --edition=2024 --crate-type=staticlib --target x86_64-unknown-none -C panic=abort --extern gultall_posix=build/libgultall_posix_lint.rlib --extern gultall_syscall=build/libgultall_syscall_lint.rlib payloads/posix_probe.rs -o build/posix_probe_lint.a -D warnings -D clippy::undocumented_unsafe_blocks
+    clippy-driver --edition=2024 --crate-type=staticlib --target x86_64-unknown-none -C panic=abort --extern gultall_syscall=build/libgultall_syscall_lint.rlib payloads/graphics_probe.rs -o build/graphics_probe_lint.a -D warnings -D clippy::undocumented_unsafe_blocks
+    clippy-driver --edition=2024 --crate-type=rlib --crate-name gultall_text --target x86_64-unknown-none -C panic=abort payloads/lib/text.rs -o build/libgultall_text_lint.rlib -D warnings -D clippy::undocumented_unsafe_blocks
+    clippy-driver --edition=2024 --crate-type=rlib --crate-name gultall_settings --target x86_64-unknown-none --extern gultall_syscall=build/libgultall_syscall_lint.rlib payloads/lib/settings.rs -o build/libgultall_settings_lint.rlib -D warnings -D clippy::undocumented_unsafe_blocks
+    clippy-driver --edition=2024 --crate-type=staticlib --cfg settings_c --target x86_64-unknown-none -C panic=abort --extern gultall_syscall=build/libgultall_syscall_lint.rlib payloads/lib/settings.rs -o build/settings_c_lint.a -D warnings -D clippy::undocumented_unsafe_blocks
+    clippy-driver --edition=2024 --crate-type=rlib --crate-name gultall_ui --target x86_64-unknown-none -C panic=abort --extern gultall_syscall=build/libgultall_syscall_lint.rlib --extern gultall_text=build/libgultall_text_lint.rlib --extern gultall_settings=build/libgultall_settings_lint.rlib -L dependency=build payloads/lib/ui.rs -o build/libgultall_ui_lint.rlib -D warnings -D clippy::undocumented_unsafe_blocks
+    set -e; for program in init compositor terminal appearance date_time_settings control_panel automatic_login_settings system_properties keyboard_settings mouse_settings power_settings editor find_window file_manager image_viewer pdf_viewer font_viewer clipboard_prefs clipboard_viewer json_editor hex_editor calculator paint stickers sand_sparks resource_monitor user_manager fetch folder_action open association_settings shell greeter login_actions runasd crashd welcome mountd; do clippy-driver --edition=2024 --crate-type=staticlib --target x86_64-unknown-none -C panic=abort --extern gultall_text=build/libgultall_text_lint.rlib --extern gultall_syscall=build/libgultall_syscall_lint.rlib --extern gultall_settings=build/libgultall_settings_lint.rlib --extern gultall_ui=build/libgultall_ui_lint.rlib --extern unicode_segmentation=build/libunicode_segmentation.rlib -L dependency=build "payloads/$program.rs" -o "build/${program}_lint.a" -D warnings -D clippy::undocumented_unsafe_blocks; done
+    clippy-driver --cfg desktop_shell_payload --extern gultall_ui=build/libgultall_ui_lint.rlib --edition=2024 --crate-type=staticlib --target x86_64-unknown-none -C panic=abort --extern gultall_text=build/libgultall_text_lint.rlib --extern gultall_syscall=build/libgultall_syscall_lint.rlib --extern gultall_settings=build/libgultall_settings_lint.rlib -L dependency=build payloads/desktop_shell.rs -o build/desktop_shell_lint.a -D warnings -D clippy::undocumented_unsafe_blocks
+    clippy-driver --edition=2024 --crate-type=staticlib --target x86_64-unknown-none -C panic=abort --extern gultall_syscall=build/libgultall_syscall_lint.rlib payloads/qualification/tray_probe.rs -o build/tray_probe_lint.a -D warnings -D clippy::undocumented_unsafe_blocks
+    clippy-driver --edition=2024 --crate-type=staticlib --target x86_64-unknown-none -C panic=abort --extern gultall_syscall=build/libgultall_syscall_lint.rlib payloads/qualification/task_action_probe.rs -o build/task_action_probe_lint.a -D warnings -D clippy::undocumented_unsafe_blocks
+    clippy-driver --edition=2024 --crate-type=staticlib --target x86_64-unknown-none -C panic=abort --extern gultall_syscall=build/libgultall_syscall_lint.rlib payloads/qualification/panel_probe.rs -o build/panel_probe_lint.a -D warnings -D clippy::undocumented_unsafe_blocks
+    clippy-driver --edition=2024 --crate-type=staticlib --target x86_64-unknown-none -C panic=abort --extern gultall_syscall=build/libgultall_syscall_lint.rlib payloads/qualification/stat_v6_probe.rs -o build/stat_v6_probe_lint.a -D warnings -D clippy::undocumented_unsafe_blocks
+    clippy-driver --edition=2024 --crate-type=staticlib --target x86_64-unknown-none -C panic=abort --extern gultall_text=build/libgultall_text_lint.rlib --extern gultall_syscall=build/libgultall_syscall_lint.rlib --extern gultall_settings=build/libgultall_settings_lint.rlib -L dependency=build payloads/bitblast.rs -o build/bitblast_lint.a -D warnings -D clippy::undocumented_unsafe_blocks
+    set -e; for game in pine_pairs summit_stacks scopa; do clippy-driver --cfg "$game" --edition=2024 --crate-type=staticlib --target x86_64-unknown-none -C panic=abort --extern gultall_text=build/libgultall_text_lint.rlib --extern gultall_syscall=build/libgultall_syscall_lint.rlib --extern gultall_settings=build/libgultall_settings_lint.rlib --extern gultall_ui=build/libgultall_ui_lint.rlib -L dependency=build payloads/card_games.rs -o "build/${game}_lint.a" -D warnings -D clippy::undocumented_unsafe_blocks; done
+    set -e; for game in checkers minesweeper; do clippy-driver --cfg "${game}_app" --edition=2024 --crate-type=staticlib --target x86_64-unknown-none -C panic=abort --extern gultall_text=build/libgultall_text_lint.rlib --extern gultall_syscall=build/libgultall_syscall_lint.rlib --extern gultall_settings=build/libgultall_settings_lint.rlib --extern gultall_ui=build/libgultall_ui_lint.rlib -L dependency=build payloads/board_games.rs -o "build/${game}_lint.a" -D warnings -D clippy::undocumented_unsafe_blocks; done
+    clippy-driver --edition=2024 --crate-type=staticlib --target x86_64-unknown-none -C panic=abort --extern gultall_text=build/libgultall_text_lint.rlib --extern gultall_syscall=build/libgultall_syscall_lint.rlib --extern gultall_settings=build/libgultall_settings_lint.rlib --extern gultall_ui=build/libgultall_ui_lint.rlib -L dependency=build payloads/sunday_drive.rs -o build/sunday_drive_lint.a -D warnings -D clippy::undocumented_unsafe_blocks
+    clippy-driver --cfg m19a_test --edition=2024 --crate-type=staticlib --target x86_64-unknown-none -C panic=abort --extern gultall_syscall=build/libgultall_syscall_lint.rlib --extern gultall_text=build/libgultall_text_lint.rlib --extern gultall_settings=build/libgultall_settings_lint.rlib -L dependency=build payloads/qualification/surfacedemo.rs -o build/surfacedemo_font_test_lint.a -D warnings -D clippy::undocumented_unsafe_blocks
+    set -e; for program in init compositor; do clippy-driver --cfg m17_test --edition=2024 --crate-type=staticlib --target x86_64-unknown-none -C panic=abort --extern gultall_syscall=build/libgultall_syscall_lint.rlib --extern gultall_settings=build/libgultall_settings_lint.rlib -L dependency=build "payloads/$program.rs" -o "build/${program}_test_lint.a" -D warnings -D clippy::undocumented_unsafe_blocks; done
+    clippy-driver --cfg m17_test --edition=2024 --crate-type=staticlib --target x86_64-unknown-none -C panic=abort --extern gultall_syscall=build/libgultall_syscall_lint.rlib --extern gultall_settings=build/libgultall_settings_lint.rlib -L dependency=build payloads/qualification/surfacedemo.rs -o build/surfacedemo_test_lint.a -D warnings -D clippy::undocumented_unsafe_blocks
+    cargo clippy -p gultall-core --all-targets -- -D warnings
+    cargo clippy -p gultall-loader --target x86_64-unknown-uefi -- -D warnings
+    cargo clippy -p gultall-kernel --target x86_64-unknown-none --all-targets -- -D warnings
+    cargo clippy -p gultall-kernel --target x86_64-unknown-none --all-targets --features qualification -- -D warnings
+    cargo clippy -p gultall-kernel --target x86_64-unknown-none --all-targets --features vm-tests-only -- -D warnings
+    cargo clippy -p gultall-kernel --target x86_64-unknown-none --all-targets --features device-tests-only -- -D warnings
+    cargo clippy -p gultall-kernel --target x86_64-unknown-none --all-targets --features keyboard-tests-only -- -D warnings
+    cargo clippy -p gultall-kernel --target x86_64-unknown-none --all-targets --features line-tests-only -- -D warnings
+    cargo clippy -p gultall-kernel --target x86_64-unknown-none --all-targets --features process-tests-only -- -D warnings
+    cargo clippy -p gultall-kernel --target x86_64-unknown-none --all-targets --features ipc-tests-only -- -D warnings
+    cargo clippy -p gultall-kernel --target x86_64-unknown-none --all-targets --features boot-panic-test -- -D warnings
+    cargo clippy -p gultall-kernel --target x86_64-unknown-none --all-targets --features input-led-tests -- -D warnings
+    cargo clippy -p gultall-kernel --target x86_64-unknown-none --all-targets --features console-tests -- -D warnings
+    cargo clippy -p gultall-kernel --target x86_64-unknown-none --all-targets --features graphics-tests -- -D warnings
+    cargo clippy -p gultall-kernel --target x86_64-unknown-none --all-targets --features block-tests -- -D warnings
+    cargo clippy -p gultall-kernel --target x86_64-unknown-none --all-targets --features m23-tests -- -D warnings
+    cargo clippy -p gultall-kernel --target x86_64-unknown-none --all-targets --features disk-fixtures,m23-tests,block-tests -- -D warnings
+    cargo clippy -p gultall-kernel --target x86_64-unknown-none --all-targets --features legacy-graphics-diagnostics -- -D warnings
+    cargo clippy -p gultall-kernel --target x86_64-unknown-none --all-targets --features m45f-nvme-tests -- -D warnings
+
+qualify-m23:
+    python3 tools/qualify_m23.py
+
+qualify-m24:
+    python3 tools/qualify_m24_replay.py
+
+qualify-m22:
+    python3 tools/qualify_m22.py
+    python3 tools/qualify_m22.py --image build/gultall-fixture.img --cpus 4 --diskless
+    python3 tools/qualify_m22_faults.py --image build/gultall-fixture.img
+    python3 tools/qualify_m22.py --normal --cpus 4
+
+qualify-m0:
+    python3 tools/gultall.py qualify
+
+# Focused M3 VM, reclamation, pressure and SMP guest qualification.
+qualify-m3:
+    python3 tools/gultall.py qualify --single --cpus 1 --ram 128
+    python3 tools/gultall.py qualify --single --cpus 4 --ram 128
+
+# M4 demand population, sparse release, fault continuation and OOM containment.
+qualify-m4:
+    python3 tools/gultall.py qualify --single --cpus 1 --ram 128
+    python3 tools/gultall.py qualify --single --cpus 4 --ram 128
+
+# M5 committed guarantees at zero free frames, loader reclamation and local OOM.
+qualify-m5:
+    python3 tools/gultall.py qualify --single --cpus 1 --ram 128
+    python3 tools/gultall.py qualify --single --cpus 4 --ram 128
+
+qualify-m46d *options:
+    python3 tools/qualify_m46d.py {{options}}
+
+qualify-m46e image output *options:
+    python3 tools/qualify_m46e.py "{{image}}" "{{output}}" {{options}}
+
+[positional-arguments]
+qualify-m46i image output *options:
+    python3 tools/qualify_m46i.py "$@"
+
+qualify-m46f image output *options:
+    python3 tools/qualify_m46f.py "{{image}}" "{{output}}" {{options}}
+
+[positional-arguments]
+qualify-m46h system enrolled output *options:
+    python3 tools/qualify_m46g.py "$@"
+
+[positional-arguments]
+qualify-m46g system enrolled output *options:
+    python3 tools/qualify_m46g.py "$@"
+
+qualify-m46c *options:
+    python3 tools/qualify_m46c.py {{options}}
+
+bench-m46c-vm *options:
+    python3 tools/bench_m46c_vm.py {{options}}
+
+# M6 shared-Space threads, mutex lifetime, cancellation and inherited regressions.
+qualify-m6:
+    python3 tools/gultall.py qualify --single --cpus 1 --ram 128
+    python3 tools/gultall.py qualify --single --cpus 4 --ram 128
+
+# M7 semaphores, producer-consumer, lifetime/cancellation and shared regressions.
+qualify-m7:
+    python3 tools/gultall.py qualify --single --cpus 1 --ram 128
+    python3 tools/gultall.py qualify --single --cpus 4 --ram 128
+
+# M8a byte IPC, rendezvous, lifecycle/cancellation and inherited regressions.
+qualify-m8a:
+    python3 tools/gultall.py qualify --single --cpus 1 --ram 128
+    python3 tools/gultall.py qualify --single --cpus 4 --ram 128
+
+# M8b shared synchronization, retirement admission and inherited regressions.
+qualify-m8b:
+    python3 tools/gultall.py qualify --single --cpus 1 --ram 128
+    python3 tools/gultall.py qualify --single --cpus 4 --ram 128
+
+# M8c delegation, atomic receive, in-transit authority and cycle reclamation.
+qualify-m8c:
+    python3 tools/gultall.py qualify --single --cpus 1 --ram 128
+    python3 tools/gultall.py qualify --single --cpus 4 --ram 128
+
+# M9a slab packing, ownership races, rollback, pressure and inherited regressions.
+qualify-m9a:
+    python3 tools/gultall.py qualify --single --cpus 1 --ram 128
+    python3 tools/gultall.py qualify --single --cpus 4 --ram 128
+
+# M9b production VFS/ramfs, controlled namespace races and inherited regressions.
+qualify-m9b:
+    python3 tools/gultall.py qualify --single --cpus 1 --ram 128
+    python3 tools/gultall.py qualify --single --cpus 4 --ram 128
+
+# M9c real filesystem callers, lifetime/error/pressure coverage and inherited regressions.
+qualify-m9c:
+    python3 tools/gultall.py qualify --single --cpus 1 --ram 128
+    python3 tools/gultall.py qualify --single --cpus 4 --ram 128
+
+# M9d packed IPC backing, rollback, concurrent reuse and affected regressions.
+qualify-m9d:
+    python3 tools/gultall.py qualify --single --cpus 1 --ram 128
+    python3 tools/gultall.py qualify --single --cpus 4 --ram 128
+
+# M10 VFS ELF loading, snapshots, lifetime/rollback and migrated regressions.
+qualify-m10:
+    python3 tools/gultall.py qualify --single --cpus 1 --ram 128
+    python3 tools/gultall.py qualify --single --cpus 4 --ram 128
+
+# Focused production VFS/device/ioctl transactions at one and four CPUs.
+qualify-m11a:
+    python3 tools/qualify_m11a.py --cpus 1
+    python3 tools/qualify_m11a.py --cpus 4 --no-build
+
+# Real virtio keyboards, subscription loss/recovery, transport exhaustion and cleanup.
+qualify-m11b:
+    python3 tools/qualify_m11b.py --cpus 1
+    python3 tools/qualify_m11b.py --cpus 4 --no-build
+
+# Critique a design against project contracts, implementation and other operating systems.
+[positional-arguments]
+critique path:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [[ ! -f "$1" || ! -r "$1" ]]; then
+        printf 'Expected a readable design file: %s\n' "$1" >&2
+        exit 2
+    fi
+    exec codex --model gpt-6.3-astra \
+        --config 'model_reasoning_effort="medium"' \
+        --sandbox read-only --search \
+        'Use the $gultall-critique skill.'$'\nDesign file: '"$1"
+
+# Start an independent review session for the current implementation branch.
+review:
+    codex --model gpt-6.3-astra \
+        --config 'model_reasoning_effort="medium"' \
+        --approve-for-me \
+        'Use the $gultall-review skill.'
+
+# Start a fixup session for the current milestone review findings.
+fixup:
+    codex --model gpt-6.2-sol \
+        --config 'model_reasoning_effort="medium"' \
+        --approve-for-me \
+        'Use the $gultall-fixup skill.'
+
+[positional-arguments]
+implement milestone="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    milestone="$1"
+    if [[ -n "$milestone" && ! "$milestone" =~ ^[0-9]+[a-z]?$ ]]; then
+        printf 'Milestone must be a number with an optional lowercase suffix (for example: just implement 3 or just implement 8a).\n' >&2
+        exit 2
+    fi
+    prompt='Use the $gultall-implement skill.'
+    if [[ -n "$milestone" ]]; then
+        prompt+=$'\nMilestone: '"$milestone"
+    fi
+    exec codex --model gpt-6.2-sol \
+        --config 'model_reasoning_effort="medium"' \
+        --approve-for-me \
+        "$prompt"
+
+# Userspace translation, real input, loss, growth, failure and framebuffer evidence.
+qualify-m11c:
+    python3 tools/qualify_m11c.py --cpus 1
+    python3 tools/qualify_m11c.py --cpus 4 --no-build
+
+# Native spawn/grants/completion, controlled races, pressure and exact rollback.
+qualify-m12a:
+    python3 tools/qualify_m12a.py --cpus 1
+    python3 tools/qualify_m12a.py --cpus 4 --no-build
+
+# Expected-fatal and live-service boots of the actual userspace init supervisor.
+qualify-init *options:
+    python3 tools/qualify_init.py {{options}}
+
+# Real startup events, native report authority, version pixels and failure fallback.
+qualify-m12c:
+    python3 tools/qualify_m12c.py --cpus 1
+    python3 tools/qualify_m12c.py --cpus 4
+
+# Managed seats, native rights/lifetime/race checks and real keyboard console.
+qualify-m12d:
+    python3 tools/qualify_m12d.py --cpus 1
+    python3 tools/qualify_m12d.py --cpus 4
+
+# Exercise production Rust shell parsing, alias substitution, prompt schema and OOM rollback.
+test-shell-rust:
+    mkdir -p build
+    rustc --edition 2024 --crate-type=rlib --crate-name gultall_syscall payloads/lib/gultall.rs -o build/libgultall_shell_host_syscall.rlib
+    rustc --edition 2024 --crate-type=rlib --crate-name gultall_settings --extern gultall_syscall=build/libgultall_shell_host_syscall.rlib payloads/lib/settings.rs -o build/libgultall_shell_host_settings.rlib
+    clang -fPIC -c payloads/commands/error_text.c -o build/shell_host_error_text.o
+    rustc --edition 2024 --test -C link-arg=build/shell_host_error_text.o --extern gultall_syscall=build/libgultall_shell_host_syscall.rlib --extern gultall_settings=build/libgultall_shell_host_settings.rlib -L dependency=build payloads/shell.rs -o build/shell_rust_test
+    build/shell_rust_test
+
+# Initial shell, native utilities, parser/expansion and allocation rollback.
+test-shell:
+    clang -DGULTALL_SYSCALL_TEST -g -fsanitize=address,undefined -Wall -Wextra -Werror tools/shell_unit.c payloads/shell/lexer.c payloads/shell/parser.c payloads/shell/expand.c -o build/shell_unit
+    ASAN_OPTIONS=detect_leaks=0 build/shell_unit
+
+qualify-m13a:
+    python3 tools/qualify_m13a.py --cpus 1
+    python3 tools/qualify_m13a.py --cpus 1 --startup-only --no-build
+    python3 tools/qualify_m13a.py --cpus 4 --startup-only --no-build
+    python3 tools/qualify_m13a.py --cpus 4 --no-build
+    python3 tools/qualify_m13a.py --cpus 1 --live-echo-only --no-build
+    python3 tools/qualify_m13a.py --cpus 4 --live-echo-only --no-build
+    python3 tools/qualify_m13a.py --cpus 1 --history-only --no-build
+    python3 tools/qualify_m13a.py --cpus 4 --history-only --no-build
+    python3 tools/qualify_m13a_clock.py
+
+# Asymmetric short reads, EOF/error distinctions, console failures and cmp cleanup.
+test-cmp:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    test_dir=$(mktemp -d /tmp/gultall-cmp.XXXXXX)
+    trap 'rm -rf "$test_dir"' EXIT
+    clang -DGULTALL_SYSCALL_TEST -Dpayload_main=utility_main -g -fsanitize=address,undefined -Wall -Wextra -Werror -c payloads/commands/cmp.c -o "$test_dir/cmp.o"
+    clang -DGULTALL_SYSCALL_TEST -g -fsanitize=address,undefined -Wall -Wextra -Werror tools/cmp_unit.c "$test_dir/cmp.o" -o "$test_dir/cmp_unit"
+    for case in 0 1 2 3 4 5 6 7 8 9 10 11; do ASAN_OPTIONS=detect_leaks=0 "$test_dir/cmp_unit" "$case"; done
+
+# Short writes, read failure, ENOMEM and same-file protection in actual utility code.
+test-command-errors:
+    clang -DGULTALL_SYSCALL_TEST -Dpayload_main=utility_main -c payloads/commands/write.c -o build/write_errors.o
+    clang -DGULTALL_SYSCALL_TEST -Wall -Wextra -Werror tools/command_errors.c build/write_errors.o -o build/write_errors
+    build/write_errors
+    clang -DGULTALL_SYSCALL_TEST -Dpayload_main=utility_main -c payloads/commands/cp.c -o build/cp_errors.o
+    clang -DGULTALL_SYSCALL_TEST -DTEST_COPY -Wall -Wextra -Werror tools/command_errors.c build/cp_errors.o -o build/cp_errors
+    build/cp_errors
+
+# Prompt visibility, shell service identity, startup dependencies and fatal policy.
+qualify-shell-startup:
+    python3 tools/qualify_m13a.py --cpus 1 --startup-only
+    python3 tools/qualify_m13a.py --cpus 4 --startup-only --no-build
+    python3 tools/qualify_m13a.py --cpus 4 --startup-phase delay
+    python3 tools/qualify_m13a.py --cpus 4 --startup-phase failure
+    python3 tools/gultall.py build
+
+# Session history navigation, draft restoration, growth and allocation rollback.
+test-shell-history:
+    clang -DGULTALL_SYSCALL_TEST -g -fsanitize=address,undefined -Wall -Wextra -Werror tools/history_unit.c payloads/shell/history.c -o build/history_unit
+    ASAN_OPTIONS=detect_leaks=0 build/history_unit
+
+qualify-shell-history:
+    python3 tools/qualify_m13a.py --cpus 1 --history-only
+    python3 tools/qualify_m13a.py --cpus 4 --history-only --no-build
+
+# Owned native environments, transfer/isolation, compatibility and failure recovery.
+test-environment:
+    clang -DGULTALL_SYSCALL_TEST -g -fsanitize=address,undefined -Wall -Wextra -Werror tools/environment_unit.c -o build/environment_unit
+    ASAN_OPTIONS=detect_leaks=0 build/environment_unit
+
+qualify-m13b:
+    python3 tools/qualify_m13b.py --cpus 1
+    python3 tools/qualify_m13b.py --cpus 4 --no-build
+
+# Shell variable transactions and allocation-failure rollback.
+test-shell-variables:
+    clang -DGULTALL_SYSCALL_TEST -g -fsanitize=address,undefined -Wall -Wextra -Werror tools/shell_variables_unit.c payloads/shell/{lexer,parser,expand,execute,variables,export,unset,cd,help,exit}.c -o build/shell_variables_unit
+    ASAN_OPTIONS=detect_leaks=0 build/shell_variables_unit
+
+qualify-m13c:
+    python3 tools/qualify_m13c.py
+
+# Physical-keyboard backend through the real QEMU i8042, with HPET absent.
+qualify-m14:
+    python3 tools/qualify_m14.py
+    python3 tools/qualify_m14.py --no-build --mixed --cpus 4
+
+# Prepare identified USB artifacts without selecting or writing a physical disk.
+[positional-arguments]
+prepare-m14-hardware output="build/m14-hardware":
+    python3 tools/prepare_m14_hardware.py --output "$1"
+
+# Flash a prepared Gultall system image without rebuilding (Linux).
+[positional-arguments]
+flash-image device image:
+    python3 tools/flash_gultall.py "$1" --image "$2"
+
+# Boot the exact prepared USB images in QEMU before handing them to hardware.
+[positional-arguments]
+qualify-m14-usb root="build/m14-hardware":
+    python3 tools/qualify_m14_hardware.py --root "$1"
+
+# Native high-resolution scrolling; pass a prepared shell.img GPT disk.
+[positional-arguments]
+qualify-m14-scroll image:
+    python3 tools/qualify_m14_scroll.py "$1"
+
+# PS/2 LED ACK completion through the real init/shell path; physical lamps separate.
+qualify-m14-leds:
+    python3 tools/qualify_m14_leds.py
+    python3 tools/qualify_m14_leds.py --no-build --mixed --cpus 4
+
+# Native ANSI/font/control rendering through init's shell, both input transports.
+qualify-m15a:
+    python3 tools/qualify_m15a.py --cpus 1
+    python3 tools/qualify_m15a.py --cpus 4 --ps2 --no-build
+
+# Strict bundles/generated parsing and actual guest man under ASan/UBSan.
+test-command-metadata:
+    python3 -m unittest discover -s tools -p 'test_command_metadata.py'
+    python3 -m unittest discover -s tools -p 'test_man.py'
+    python3 -m unittest discover -s tools -p 'test_qualify_m15b.py'
+
+# Ordinary init/shell/ELF manuals, parser fixtures, fallback and regressions.
+qualify-m15b:
+    python3 tools/qualify_m15b.py --cpus 1
+    python3 tools/qualify_m15b.py --cpus 4 --no-build
+
+
+# Semantic layout and real native man under sanitizers.
+test-manual-rendering:
+    python3 -m unittest discover -s tools -p 'test_markdown.py'
+    python3 -m unittest discover -s tools -p 'test_man.py'
+    python3 -m unittest discover -s tools -p 'test_qualify_m15c.py'
+
+# Nonpaged guest rich/plain manuals, real style/cursor pixels and fault recovery.
+qualify-m15c:
+    python3 tools/qualify_m15c.py --cpus 1
+    python3 tools/qualify_m15c.py --cpus 4 --ps2 --no-build
+
+# Native pager navigation, report boundaries and checked failure recovery.
+test-manual-paging:
+    python3 -m unittest discover -s tools -p 'test_man.py'
+    python3 -m unittest discover -s tools -p 'test_keyboard_consumer.py'
+    python3 -m unittest discover -s tools -p 'test_init_config.py'
+    python3 -m unittest discover -s tools -p 'test_qualify_m15d.py'
+
+# Real init/shell pager on virtio and PS/2, restoration pixels and faults.
+qualify-m15d:
+    python3 tools/qualify_m15d.py --cpus 1
+    python3 tools/qualify_m15d.py --cpus 4 --ps2 --no-build
+
+# Console loans, scoped input authority, recovery, pressure and normal shell.
+qualify-m15e:
+    python3 tools/qualify_m15e.py --cpus 1
+    python3 tools/qualify_m15e.py --cpus 4 --ps2 --no-build
+    python3 tools/qualify_m15e.py --normal --cpus 4
+
+# Run the firmware text head and the separate graphical head with virtio input.
+[positional-arguments]
+run-graphics cpu="4" ram="4G" display="auto":
+    python3 tools/gultall.py run --graphics --cpus "$1" --ram "$2" --display "$3"
+
+# Build with an explicitly selected, read-only ext4 data disk and boot the desktop.
+[positional-arguments]
+run-graphics-ext4 disk cpu="4" ram="4G" display="auto":
+    GULTALL_M23_DISK=00:07.0 python3 tools/gultall.py build --fixture
+    python3 tools/gultall.py run --fixture --graphics --cpus "$2" --ram "$3" --display "$4" --ext4-image "$1"
+
+qualify-m16:
+    python3 tools/qualify_m16_faults.py
+    python3 tools/qualify_m16_input.py
+    python3 tools/qualify_m16.py
+    python3 tools/qualify_m16.py --no-build --text-only
+
+qualify-m16-bootstrap:
+    python3 tools/qualify_m16_boot.py
+
+# Real compositor/client, input authority, allocation and graphics recovery.
+qualify-m17:
+    python3 tools/qualify_m17.py
+    python3 tools/qualify_m16_input.py
+
+# Exercise the desktop in QEMU and independently check window-policy invariants.
+qualify-m18a:
+    python3 tools/qualify_m18a.py
+
+qualify-m18b:
+    python3 tools/qualify_m18b.py
+
+test-window-policy: test-ui
+    mkdir -p build/window-test
+    rustc --edition=2024 --crate-type=rlib --crate-name gultall_syscall payloads/lib/gultall.rs -o build/window-test/libgultall_syscall.rlib
+    rustc --edition=2024 --crate-type=rlib --crate-name gultall_settings --extern gultall_syscall=build/window-test/libgultall_syscall.rlib payloads/lib/settings.rs -o build/window-test/libgultall_settings.rlib
+    clang -c -fPIC -Wall -Wextra -Werror -DGULTALL_ICON_HOST -DLODEPNG_NO_COMPILE_DISK -DLODEPNG_NO_COMPILE_ANCILLARY_CHUNKS -DLODEPNG_NO_COMPILE_ERROR_TEXT vendor/lodepng/lodepng.c -o build/window-lodepng.o
+    clang -c -fPIC -Wall -Wextra -Werror -DGULTALL_ICON_HOST -DLODEPNG_NO_COMPILE_DISK -DLODEPNG_NO_COMPILE_ANCILLARY_CHUNKS -DLODEPNG_NO_COMPILE_ERROR_TEXT -I vendor/lodepng payloads/lib/launcher_png.c -o build/window-launcher-png.o
+    rustc --edition=2024 --test --extern gultall_syscall=build/window-test/libgultall_syscall.rlib --extern gultall_settings=build/window-test/libgultall_settings.rlib -L dependency=build/window-test -C link-arg=build/window-lodepng.o -C link-arg=build/window-launcher-png.o payloads/compositor.rs -o build/window-policy-test
+    build/window-policy-test
+    clang -c -fPIC -Wall -Wextra -Werror -DGULTALL_ICON_HOST -DLODEPNG_NO_COMPILE_DISK -I vendor/lodepng payloads/lib/png_encode.c -o build/window-png-encode.o
+    gzip -dc vendor/wuffs/wuffs-v0.4.0-alpha.12.c.gz > build/window-test/wuffs-v0.4.c
+    clang -c -fPIC -DGULTALL_IMAGE_HOST -I build/window-test payloads/lib/image_decode.c -o build/window-image-decode.o
+    rustc --edition=2024 --cfg desktop_shell_payload --test --extern gultall_text=build/ui-test/libgultall_text.rlib --extern gultall_syscall=build/ui-test/libgultall_syscall.rlib --extern gultall_settings=build/ui-test/libgultall_settings.rlib --extern gultall_ui=build/ui-test/libgultall_ui.rlib -L dependency=build/ui-test -C link-arg=build/window-lodepng.o -C link-arg=build/window-launcher-png.o -C link-arg=build/window-png-encode.o -C link-arg=build/window-image-decode.o payloads/desktop_shell.rs -o build/desktop-shell-policy-test
+    build/desktop-shell-policy-test
+    rustc --edition=2024 --test -L dependency=build/ui-test --extern gultall_syscall=build/ui-test/libgultall_syscall.rlib --extern gultall_text=build/ui-test/libgultall_text.rlib --extern gultall_settings=build/ui-test/libgultall_settings.rlib --extern gultall_ui=build/ui-test/libgultall_ui.rlib payloads/appearance.rs -o build/appearance-policy-test
+    build/appearance-policy-test
+    rustc --edition=2024 --test -L dependency=build/ui-test --extern gultall_syscall=build/ui-test/libgultall_syscall.rlib --extern gultall_text=build/ui-test/libgultall_text.rlib --extern gultall_settings=build/ui-test/libgultall_settings.rlib --extern gultall_ui=build/ui-test/libgultall_ui.rlib payloads/date_time_settings.rs -o build/date-time-settings-policy-test
+    build/date-time-settings-policy-test
+    rustc --edition=2024 --test -L dependency=build/ui-test --extern gultall_syscall=build/ui-test/libgultall_syscall.rlib --extern gultall_text=build/ui-test/libgultall_text.rlib --extern gultall_settings=build/ui-test/libgultall_settings.rlib --extern gultall_ui=build/ui-test/libgultall_ui.rlib payloads/keyboard_settings.rs -o build/input-applet-policy-test
+    build/input-applet-policy-test
+    rustc --edition=2024 --test -L dependency=build/ui-test --extern gultall_syscall=build/ui-test/libgultall_syscall.rlib --extern gultall_text=build/ui-test/libgultall_text.rlib --extern gultall_settings=build/ui-test/libgultall_settings.rlib --extern gultall_ui=build/ui-test/libgultall_ui.rlib -C link-arg=build/window-lodepng.o -C link-arg=build/window-launcher-png.o payloads/control_panel.rs -o build/control-panel-policy-test
+    build/control-panel-policy-test
+    python3 tools/pci_names.py
+    rustc --edition=2024 --test -L dependency=build/ui-test --extern gultall_syscall=build/ui-test/libgultall_syscall.rlib --extern gultall_text=build/ui-test/libgultall_text.rlib --extern gultall_settings=build/ui-test/libgultall_settings.rlib --extern gultall_ui=build/ui-test/libgultall_ui.rlib -C link-arg=build/window-lodepng.o -C link-arg=build/window-launcher-png.o payloads/system_properties.rs -o build/system-properties-policy-test
+    build/system-properties-policy-test
+    rustc --edition=2024 --test -L dependency=build/ui-test --extern gultall_syscall=build/ui-test/libgultall_syscall.rlib --extern gultall_text=build/ui-test/libgultall_text.rlib --extern gultall_settings=build/ui-test/libgultall_settings.rlib payloads/lspci.rs -o build/lspci-test
+    build/lspci-test
+    rustc --edition=2024 --test -L dependency=build/ui-test --extern gultall_syscall=build/ui-test/libgultall_syscall.rlib --extern gultall_text=build/ui-test/libgultall_text.rlib --extern gultall_settings=build/ui-test/libgultall_settings.rlib --extern gultall_ui=build/ui-test/libgultall_ui.rlib payloads/terminal.rs -o build/terminal-policy-test
+    build/terminal-policy-test
+
+test-card-games:
+    mkdir -p build
+    rustc --edition=2024 --crate-type=rlib --crate-name gultall_syscall payloads/lib/gultall.rs -o build/libgultall_card_test.rlib
+    rustc --edition=2024 --crate-type=rlib --crate-name gultall_text payloads/lib/text.rs -o build/libgultall_card_text.rlib
+    rustc --edition=2024 --test --extern gultall_syscall=build/libgultall_card_test.rlib --extern gultall_text=build/libgultall_card_text.rlib tools/card_games_test.rs -o build/card-games-test
+    build/card-games-test
+
+test-image-decoder:
+    python3 tools/image_decode_test.py
+
+qualify-m36c *options:
+    python3 tools/qualify_m36c.py {{options}}
+
+test-pointerdemo:
+    clang -std=c17 -Wall -Wextra -Werror -fsanitize=address,undefined -ffunction-sections -fdata-sections -Wl,--gc-sections tools/pointerdemo_unit.c -o build/pointerdemo-unit
+    ASAN_OPTIONS=detect_leaks=0 build/pointerdemo-unit
+    cargo test -p gultall-core input::tests
+
+qualify-m19a:
+    python3 tools/qualify_m19a.py
+
+test-terminal-grid:
+    mkdir -p build
+    rustc --edition=2024 --test tools/terminal_grid_test.rs -o build/terminal-grid-test
+    build/terminal-grid-test
+
+qualify-m19b:
+    python3 tools/qualify_m19b.py
+
+qualify-m19c:
+    python3 tools/qualify_m19c.py
+
+build-m20 profile="--firmware-desktop":
+    python3 tools/gultall.py build --fixture "{{profile}}"
+
+[positional-arguments]
+qualify-m20 *options:
+    python3 tools/qualify_m20_framebuffer.py "$@"
+
+qualify-m20-recovery cpus="4":
+    python3 tools/qualify_m12d.py --mode recovery --cpus "{{cpus}}"
+
+test-shell-prompt:
+    mkdir -p build
+    clang -DGULTALL_SYSCALL_TEST -g -fsanitize=address,undefined -Wall -Wextra -Werror tools/shell_prompt_unit.c payloads/shell/prompt.c -o build/shell_prompt_unit
+    ASAN_OPTIONS=detect_leaks=0 build/shell_prompt_unit
+
+qualify-shell-prompt:
+    python3 tools/qualify_shell_prompt.py
+
+test-editor-buffer:
+    mkdir -p build
+    rustc --edition=2024 --crate-type=rlib --crate-name gultall_syscall payloads/lib/gultall.rs -o build/libgultall_editor_test.rlib
+    rustc --edition=2024 --crate-type=rlib --crate-name unicode_segmentation vendor/unicode-segmentation/src/lib.rs -o build/libunicode_segmentation_test.rlib
+    rustc --edition=2024 --test --extern gultall_syscall=build/libgultall_editor_test.rlib --extern unicode_segmentation=build/libunicode_segmentation_test.rlib tools/editor_buffer_test.rs -o build/editor-buffer-test
+    build/editor-buffer-test
+
+test-markdown-preview-allocation:
+    mkdir -p build
+    clang -g -O1 -fsanitize=address,undefined -DMD4C_HOST_TEST -DMD4C_TEST_ALLOCATIONS payloads/lib/markdown_preview/parser.c tools/markdown_preview_alloc_test.c -o build/markdown-preview-allocation-test
+    build/markdown-preview-allocation-test
+
+test-editor: test-ui
+    rustc --edition=2024 --test payloads/lib/text.rs -o build/ui-test/text-raster-test
+    build/ui-test/text-raster-test
+    rustc --edition=2024 --crate-type=rlib --crate-name unicode_segmentation vendor/unicode-segmentation/src/lib.rs -o build/ui-test/libunicode_segmentation.rlib
+    clang -std=c11 -fPIC -Wall -Wextra -Werror -DMD4C_HOST_TEST -c payloads/lib/markdown_preview/parser.c -o build/ui-test/markdown-preview-parser.o
+    python3 tools/editor_oniguruma.py build/ui-test
+    clang -std=c11 -Wall -Wextra -Werror -Ibuild/ui-test/oniguruma-6.9.10/src tools/editor_oniguruma_alloc_test.c build/ui-test/libeditor_oniguruma.a -Wl,--wrap=malloc,--wrap=calloc,--wrap=realloc,--wrap=free -o build/ui-test/editor-oniguruma-alloc-test
+    build/ui-test/editor-oniguruma-alloc-test
+    rustc --edition=2024 --test -L native=build/ui-test -l static=editor_oniguruma -C link-arg=build/ui-test/markdown-preview-parser.o -L dependency=build/ui-test --extern gultall_syscall=build/ui-test/libgultall_syscall.rlib --extern gultall_text=build/ui-test/libgultall_text.rlib --extern gultall_settings=build/ui-test/libgultall_settings.rlib --extern gultall_ui=build/ui-test/libgultall_ui.rlib --extern unicode_segmentation=build/ui-test/libunicode_segmentation.rlib payloads/editor.rs -o build/ui-test/editor-test
+    build/ui-test/editor-test
+
+test-settings:
+    mkdir -p build
+    rustc --edition=2024 --crate-type=rlib --crate-name gultall_syscall payloads/lib/gultall.rs -o build/libgultall_settings_test_syscall.rlib
+    rustc --edition=2024 --test --extern gultall_syscall=build/libgultall_settings_test_syscall.rlib payloads/lib/settings.rs -o build/settings-test
+    build/settings-test
+
+# Exercise M34a on disposable live and enrolled production disks.
+test-find-window: test-ui
+    rustc --edition=2024 --test -L dependency=build/ui-test --extern gultall_syscall=build/ui-test/libgultall_syscall.rlib --extern gultall_text=build/ui-test/libgultall_text.rlib --extern gultall_settings=build/ui-test/libgultall_settings.rlib --extern gultall_ui=build/ui-test/libgultall_ui.rlib payloads/find_window.rs -o build/ui-test/find-window-test
+    build/ui-test/find-window-test
+
+test-pdf:
+    cargo test --locked --manifest-path payloads/pdf_render/Cargo.toml --target-dir build/host-pdf --release
+
+test-file-manager: test-find-window
+    rustc --edition=2024 --test -L dependency=build/ui-test --extern gultall_syscall=build/ui-test/libgultall_syscall.rlib --extern gultall_text=build/ui-test/libgultall_text.rlib --extern gultall_settings=build/ui-test/libgultall_settings.rlib --extern gultall_ui=build/ui-test/libgultall_ui.rlib payloads/file_manager.rs -o build/ui-test/file-manager-test
+    build/ui-test/file-manager-test
+    rustc --edition=2024 --test payloads/lib/document_open_wire.rs -o build/ui-test/document-open-wire-test
+    build/ui-test/document-open-wire-test
+
+qualify-m34a *options:
+    python3 tools/qualify_m34a.py {{options}}
+
+# Exercise the switcher on a disposable enrolled production disk.
+qualify-m34b *options:
+    python3 tools/qualify_m34b.py {{options}}
+
+# Qualify the graphical Find dialog with a disposable M33-enrolled data disk.
+qualify-m34c *options:
+    python3 tools/qualify_m34c.py {{options}}
+
+test-font-viewer: test-ui
+    rustc --edition=2024 --test -L dependency=build/ui-test --extern gultall_syscall=build/ui-test/libgultall_syscall.rlib --extern gultall_text=build/ui-test/libgultall_text.rlib --extern gultall_settings=build/ui-test/libgultall_settings.rlib --extern gultall_ui=build/ui-test/libgultall_ui.rlib payloads/font_viewer.rs -o build/ui-test/font-viewer-test
+    build/ui-test/font-viewer-test
+
+test-json-editor: test-ui
+    rustc --edition=2024 --test -L dependency=build/ui-test --extern gultall_syscall=build/ui-test/libgultall_syscall.rlib --extern gultall_text=build/ui-test/libgultall_text.rlib --extern gultall_settings=build/ui-test/libgultall_settings.rlib --extern gultall_ui=build/ui-test/libgultall_ui.rlib payloads/json_editor.rs -o build/ui-test/json-editor-test
+    build/ui-test/json-editor-test
+
+
+test-calculator:
+    mkdir -p build
+    rustc --edition=2024 --crate-type=rlib --crate-name gultall_syscall payloads/lib/gultall.rs -o build/libgultall_calculator_test_syscall.rlib
+    rustc --edition=2024 --crate-type=rlib --crate-name gultall_text payloads/lib/text.rs -o build/libgultall_calculator_test_text.rlib
+    rustc --edition=2024 --test --extern gultall_syscall=build/libgultall_calculator_test_syscall.rlib --extern gultall_text=build/libgultall_calculator_test_text.rlib payloads/calculator.rs -o build/calculator-test
+    build/calculator-test
+
+
+qualify-m36d *options:
+    python3 tools/qualify_m36d.py {{options}}
+
+qualify-app-fonts *options:
+    python3 tools/qualify_app_fonts.py {{options}}
+
+qualify-m36e *options:
+    python3 tools/qualify_m36e.py {{options}}
+
+qualify-m36f *options:
+    python3 tools/qualify_m36f.py {{options}}
+
+qualify-m36g *options:
+    python3 tools/qualify_m36g.py {{options}}
+
+qualify-m36h *options:
+    python3 tools/qualify_m36h.py {{options}}
+
+qualify-m36i *options:
+    python3 tools/qualify_m36i.py {{options}}
+
+test-paint: test-ui
+    gzip -dc vendor/wuffs/wuffs-v0.4.0-alpha.12.c.gz > build/ui-test/wuffs-v0.4.c
+    clang -c -fPIC -DGULTALL_IMAGE_HOST -I build/ui-test payloads/lib/image_decode.c -o build/ui-test/paint-image-decode.o
+    rustc --edition=2024 --test -L dependency=build/ui-test --extern gultall_syscall=build/ui-test/libgultall_syscall.rlib --extern gultall_text=build/ui-test/libgultall_text.rlib --extern gultall_settings=build/ui-test/libgultall_settings.rlib --extern gultall_ui=build/ui-test/libgultall_ui.rlib -C link-arg=build/ui-test/paint-image-decode.o payloads/paint.rs -o build/ui-test/paint-test
+    build/ui-test/paint-test
+
+test-stickers: test-paint
+    rustc --edition=2024 --test -L dependency=build/ui-test --extern gultall_syscall=build/ui-test/libgultall_syscall.rlib --extern gultall_text=build/ui-test/libgultall_text.rlib --extern gultall_settings=build/ui-test/libgultall_settings.rlib --extern gultall_ui=build/ui-test/libgultall_ui.rlib -C link-arg=build/ui-test/paint-image-decode.o payloads/stickers.rs -o build/ui-test/stickers-test
+    build/ui-test/stickers-test
+
+test-ui:
+    mkdir -p build/ui-test
+    rustc --edition=2024 --crate-type=rlib --crate-name gultall_syscall payloads/lib/gultall.rs -o build/ui-test/libgultall_syscall.rlib
+    rustc --edition=2024 --crate-type=rlib --crate-name gultall_text payloads/lib/text.rs -o build/ui-test/libgultall_text.rlib
+    rustc --edition=2024 --crate-type=rlib --crate-name gultall_settings --cfg gultall_host_test --extern gultall_syscall=build/ui-test/libgultall_syscall.rlib payloads/lib/settings.rs -o build/ui-test/libgultall_settings.rlib
+    rustc --edition=2024 --crate-type=rlib --crate-name gultall_ui --extern gultall_syscall=build/ui-test/libgultall_syscall.rlib --extern gultall_text=build/ui-test/libgultall_text.rlib --extern gultall_settings=build/ui-test/libgultall_settings.rlib -L dependency=build/ui-test payloads/lib/ui.rs -o build/ui-test/libgultall_ui.rlib
+    rustc --edition=2024 --test --extern gultall_syscall=build/ui-test/libgultall_syscall.rlib --extern gultall_text=build/ui-test/libgultall_text.rlib -L dependency=build/ui-test --extern gultall_settings=build/ui-test/libgultall_settings.rlib payloads/lib/ui.rs -o build/ui-test/dialog-tests
+    build/ui-test/dialog-tests
+    rustc --edition=2024 --test --cfg ui_shared --extern gultall_syscall=build/ui-test/libgultall_syscall.rlib --extern gultall_text=build/ui-test/libgultall_text.rlib -L dependency=build/ui-test --extern gultall_settings=build/ui-test/libgultall_settings.rlib payloads/lib/ui.rs -o build/ui-test/shared-dialog-tests
+    build/ui-test/shared-dialog-tests
+
+
+qualify-m39b *options:
+    python3 tools/qualify_m39b.py {{options}}
+
+test-board-games:
+    mkdir -p build
+    rustc --edition 2024 --test tools/board_games_test.rs -o build/board-games-test
+    build/board-games-test
+
+test-sunday-drive:
+    mkdir -p build
+    rustc --edition=2024 --test tools/sunday_drive_test.rs -o build/sunday-drive-test
+    build/sunday-drive-test
+
+test-sand-sparks:
+    mkdir -p build
+    rustc --edition 2024 --test -O tools/sand_sparks_test.rs -o build/sand-sparks-test
+    build/sand-sparks-test
+
+# Build a normal, profiled, or kernel allocator measurement image.
+[positional-arguments]
+profile-m42b-build mode output:
+    unset GULTALL_M42B_PROFILE GULTALL_M42B_KERNEL_BENCH; case "$1" in \
+        normal) ;; \
+        trace) export GULTALL_M42B_PROFILE=1 ;; \
+        kernel) export GULTALL_M42B_KERNEL_BENCH=1 ;; \
+        *) printf 'Expected normal, trace or kernel\n' >&2; exit 2 ;; \
+    esac; python3 tools/gultall.py build --system --system-image "$2"
+
+# Collect repeatable installed boot, launch and benchmark trials.
+profile-m42b *options:
+    python3 tools/profile_m42b.py {{options}}
+
+# Recompute the phase and benchmark statistics from raw evidence.
+profile-m42b-report *runs:
+    python3 tools/report_m42b.py {{runs}}
+
+# Qualify M45a RAM filesystems, version checks, and cross-type formatting.
+qualify-m45a-storage *options:
+    python3 tools/qualify_m45a_storage.py {{options}}
+
+# Qualify M45a USB hot-plug, mountd policy, GPT creation, and FAT workers.
+qualify-m45a-hotplug *options:
+    python3 tools/qualify_m45a_hotplug.py {{options}}
+
+# Qualify M45a protected recovery mounts and grants.
+qualify-m45a-recovery *options:
+    python3 tools/qualify_m45a_recovery_mount.py {{options}}
+
+# Qualify M45a class dispatch, non-GPT media, and isolated FAT failure paths.
+qualify-m45a-followup *options:
+    python3 tools/qualify_m45a_followup.py {{options}}
+
+# Qualify M45a ordinary and forced power transitions under storage failure.
+qualify-m45a-power *options:
+    python3 tools/qualify_m45a_power.py {{options}}
+
+qualify-m45b-hid *options:
+    python3 tools/qualify_m45b_hid.py {{options}}
+
+qualify-m45c-hubs *options:
+    python3 tools/qualify_m45c_hubs.py {{options}}
+
+qualify-m45c-boot *options:
+    python3 tools/qualify_m45c_boot.py {{options}}
+
+qualify-m45d-uas *options:
+    python3 tools/qualify_m45d_uas.py {{options}}
+
+qualify-m45d-monitor *options:
+    python3 tools/qualify_m45d_monitor.py {{options}}
+
+qualify-m45e *options:
+    python3 tools/qualify_m45e.py {{options}}
+
+qualify-m45f *options:
+    python3 tools/qualify_m45f.py {{options}}
+
+qualify-m45e-battery *options:
+    python3 tools/qualify_m45e_battery.py {{options}}
+
+qualify-m45g-mixed *options:
+    python3 tools/qualify_m45g_mixed_install.py {{options}}
+
+qualify-m45g-nvme-stall *options:
+    python3 tools/qualify_m45g_nvme_stall.py {{options}}
+
+test-hex-editor: test-ui
+    rustc --edition=2024 --test -L dependency=build/ui-test --extern gultall_syscall=build/ui-test/libgultall_syscall.rlib --extern gultall_text=build/ui-test/libgultall_text.rlib --extern gultall_settings=build/ui-test/libgultall_settings.rlib --extern gultall_ui=build/ui-test/libgultall_ui.rlib payloads/hex_editor.rs -o build/ui-test/hex-editor-test
+    build/ui-test/hex-editor-test
+
+qualify-m48a *options:
+    python3 tools/qualify_m48a.py {{options}}
+
+qualify-thumbnails *options:
+    python3 tools/qualify_thumbnails.py {{options}}
+
+qualify-m48a-files *options:
+    python3 tools/qualify_m48a_files.py {{options}}
+
+qualify-m47g *options:
+    python3 tools/qualify_m47g.py {{options}}
+
+qualify-m47c *options:
+    python3 tools/qualify_m47c.py {{options}}

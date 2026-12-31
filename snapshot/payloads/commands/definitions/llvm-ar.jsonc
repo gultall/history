@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "llvm-ar",
+  "commands": [
+    {
+      "id": "llvm-ar",
+      "summary": "Build and inspect object archives",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "llvm-ar.md"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "start": "after-startup",
+  "path": "/bin/shell",
+  "args": [
+    "shell"
+  ],
+  "wait": "respawn",
+  "restart_delay_ms": 100,
+  "grants": [{"name":"default-console"}]
+}

@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "default": "editor",
+  "commands": [
+    {
+      "id": "editor",
+      "summary": "Open the graphical text editor",
+      "kind": "program",
+      "parser": "generated",
+      "aliases": [],
+      "arguments": [
+        {"id": "path", "metavar": "PATH", "type": "string", "min": 0, "max": 1,
+         "summary": "File to open"}
+      ],
+      "options": [
+        {"id": "set-tab-width", "long": "set-tab-width", "type": "u64",
+         "metavar": "COLUMNS", "summary": "Save a personal tab width from 1 to 32"},
+        {"id": "inherit-tab-width", "long": "inherit-tab-width", "type": "flag",
+         "summary": "Remove the personal tab width override"}
+      ],
+      "constraints": [{"exclusive": ["set-tab-width", "inherit-tab-width"]}],
+      "subcommands": [],
+      "prose": [{"heading": "DESCRIPTION", "path": "editor.md"}],
+      "policy": {
+        "option_mode": "leading",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": false
+      }
+    }
+  ]
+}

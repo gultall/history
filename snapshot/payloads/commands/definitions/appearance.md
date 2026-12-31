@@ -1,0 +1,3 @@
+Open Appearance from Menu → Settings → Appearance, Control Panel, or a desktop Terminal. The Background tab selects the wallpaper file, placement, and fallback color. The Launcher tab sets the Menu text and icon. A blank icon path uses the built-in pine tree. The Fonts tab previews the interface and shared monospace faces. Editor and Terminal can override the shared monospace face in their own settings. The Desktop tab controls the visibility of Trash, Home, and Filesystem.
+
+Restore tab selects inherited values for the current tab. Each font also has its own Inherit button. Apply saves pending edits and leaves the window open. OK saves and closes. Cancel or Escape discards pending edits. Reopen apps to use new fonts and sign in again to refresh desktop chrome.

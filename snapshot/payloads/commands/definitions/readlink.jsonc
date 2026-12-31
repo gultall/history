@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "readlink",
+  "commands": [
+    {
+      "id": "readlink",
+      "summary": "Print the stored target of a symbolic link",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "readlink.md"
+        }
+      ]
+    }
+  ]
+}

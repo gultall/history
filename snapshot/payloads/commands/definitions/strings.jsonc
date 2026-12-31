@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "default": "strings",
+  "commands": [
+    {
+      "id": "strings",
+      "summary": "Print runs of printable ASCII and tab bytes",
+      "kind": "program",
+      "parser": "generated",
+      "aliases": [],
+      "arguments": [
+        {
+          "id": "file",
+          "metavar": "FILE",
+          "summary": "File",
+          "type": "string",
+          "min": 0,
+          "max": null
+        }
+      ],
+      "options": [
+        {
+          "id": "filename",
+          "short": "f",
+          "summary": "Prefix each string with its filename",
+          "type": "flag",
+          "default": false,
+          "repeatable": false
+        },
+        {
+          "id": "offset",
+          "short": "o",
+          "summary": "Print decimal byte offsets",
+          "type": "flag",
+          "default": false,
+          "repeatable": false
+        },
+        {
+          "id": "all",
+          "short": "a",
+          "summary": "Scan the entire file (the default)",
+          "type": "flag",
+          "default": false,
+          "repeatable": false
+        },
+        {
+          "id": "length",
+          "short": "n",
+          "summary": "Minimum run length",
+          "type": "u64",
+          "default": 4,
+          "repeatable": false,
+          "metavar": "LEN"
+        },
+        {
+          "id": "radix",
+          "short": "t",
+          "summary": "Offset radix: o, d, or x",
+          "type": "string",
+          "repeatable": false,
+          "metavar": "RADIX"
+        }
+      ],
+      "constraints": [],
+      "subcommands": [],
+      "prose": [
+        {
+          "heading": "NOTES",
+          "path": "strings.md"
+        }
+      ],
+      "policy": {
+        "option_mode": "intermixed",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "default": "dirname",
+  "commands": [
+    {
+      "id": "dirname",
+      "summary": "Print the directory part of each path",
+      "kind": "program",
+      "parser": "generated",
+      "aliases": [],
+      "arguments": [
+        {
+          "id": "path",
+          "metavar": "PATH",
+          "summary": "Path",
+          "type": "string",
+          "min": 1,
+          "max": null
+        }
+      ],
+      "options": [],
+      "constraints": [],
+      "subcommands": [],
+      "prose": [
+        {
+          "heading": "NOTES",
+          "path": "dirname.md"
+        }
+      ],
+      "policy": {
+        "option_mode": "intermixed",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": true
+      }
+    }
+  ]
+}

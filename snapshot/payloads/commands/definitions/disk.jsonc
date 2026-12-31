@@ -1,0 +1,190 @@
+{
+  "version": 1,
+  "default": "disk",
+  "commands": [
+    {
+      "id": "disk",
+      "summary": "List, partition, rescan, mount and unmount block devices",
+      "parser": "generated",
+      "policy": {
+        "option_mode": "intermixed",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": false
+      },
+      "arguments": [],
+      "subcommands": [
+        {
+          "id": "list",
+          "summary": "List disks and their verified partitions",
+          "parser": "generated",
+          "policy": {
+            "option_mode": "intermixed",
+            "double_dash": "terminator",
+            "unknown_option": "error",
+            "short_clusters": false
+          },
+          "arguments": []
+        },
+        {
+          "id": "edit",
+          "summary": "Stage and write changes to a GPT",
+          "parser": "generated",
+          "policy": {
+            "option_mode": "intermixed",
+            "double_dash": "terminator",
+            "unknown_option": "error",
+            "short_clusters": false
+          },
+          "arguments": [
+            {
+              "id": "disk",
+              "metavar": "DEVICE",
+              "summary": "Whole-disk path such as /dev/nvme0",
+              "type": "string",
+              "min": 1,
+              "max": 1
+            }
+          ]
+        },
+        {
+          "id": "rescan",
+          "summary": "Read back and publish a disk's current GPT",
+          "parser": "generated",
+          "policy": {
+            "option_mode": "intermixed",
+            "double_dash": "terminator",
+            "unknown_option": "error",
+            "short_clusters": false
+          },
+          "arguments": [
+            {
+              "id": "disk",
+              "metavar": "DEVICE",
+              "summary": "Whole-disk path such as /dev/nvme0",
+              "type": "string",
+              "min": 1,
+              "max": 1
+            }
+          ]
+        },
+        {
+          "id": "mount",
+          "summary": "Mount ext4, FAT32 or exFAT from a partition node",
+          "parser": "generated",
+          "options": [
+            {
+              "id": "read-only",
+              "long": "read-only",
+              "summary": "Mount a clean filesystem without writing to it",
+              "type": "flag",
+              "default": false
+            },
+            {
+              "id": "read-write",
+              "long": "read-write",
+              "summary": "Mount a writable filesystem (default)",
+              "type": "flag",
+              "default": false
+            }
+          ],
+          "constraints": [{"exclusive": ["read-only", "read-write"]}],
+          "policy": {
+            "option_mode": "intermixed",
+            "double_dash": "terminator",
+            "unknown_option": "error",
+            "short_clusters": false
+          },
+          "arguments": [
+            {
+              "id": "partition",
+              "metavar": "PARTITION",
+              "summary": "GPT partition path such as /dev/nvme0p1",
+              "type": "string",
+              "min": 1,
+              "max": 1
+            },
+            {
+              "id": "location",
+              "metavar": "DIRECTORY",
+              "summary": "Directory to cover or create under a writable parent",
+              "type": "string",
+              "min": 1,
+              "max": 1
+            }
+          ]
+        },
+        {
+          "id": "mount-ramfs",
+          "summary": "Mount a new RAM filesystem over an empty directory",
+          "parser": "generated",
+          "policy": {
+            "option_mode": "intermixed",
+            "double_dash": "terminator",
+            "unknown_option": "error",
+            "short_clusters": false
+          },
+          "arguments": [
+            {
+              "id": "location",
+              "metavar": "DIRECTORY",
+              "summary": "Existing empty native directory to cover",
+              "type": "string",
+              "min": 1,
+              "max": 1
+            }
+          ]
+        },
+        {
+          "id": "unmount-ramfs",
+          "summary": "Detach and discard a RAM filesystem",
+          "parser": "generated",
+          "policy": {
+            "option_mode": "intermixed",
+            "double_dash": "terminator",
+            "unknown_option": "error",
+            "short_clusters": false
+          },
+          "arguments": [
+            {
+              "id": "location",
+              "metavar": "DIRECTORY",
+              "summary": "Mount point created with disk mount-ramfs",
+              "type": "string",
+              "min": 1,
+              "max": 1
+            }
+          ]
+        },
+        {
+          "id": "unmount",
+          "summary": "Flush and detach a mounted partition",
+          "parser": "generated",
+          "policy": {
+            "option_mode": "intermixed",
+            "double_dash": "terminator",
+            "unknown_option": "error",
+            "short_clusters": false
+          },
+          "arguments": [
+            {
+              "id": "partition",
+              "metavar": "PARTITION",
+              "summary": "GPT partition path such as /dev/nvme0p1",
+              "type": "string",
+              "min": 1,
+              "max": 1
+            }
+          ]
+        }
+      ],
+      "kind": "program",
+      "prose": [
+        {
+          "heading": "NOTES",
+          "path": "disk.md"
+        }
+      ]
+    }
+  ]
+}

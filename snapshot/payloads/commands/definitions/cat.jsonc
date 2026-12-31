@@ -1,0 +1,39 @@
+// Gultall command definition, version 1.
+{
+  "version": 1,
+  "default": "cat",
+  "commands": [
+    {
+      "id": "cat",
+      "summary": "Print file contents",
+      "kind": "program",
+      "parser": "generated",
+      "aliases": [],
+      "arguments": [
+        {
+          "id": "file",
+          "metavar": "FILE",
+          "summary": "file",
+          "type": "string",
+          "min": 0,
+          "max": null
+        }
+      ],
+      "options": [],
+      "constraints": [],
+      "subcommands": [],
+      "prose": [
+        {
+          "heading": "NOTES",
+          "path": "cat.md"
+        }
+      ],
+      "policy": {
+        "option_mode": "leading",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": false
+      }
+    }
+  ]
+}

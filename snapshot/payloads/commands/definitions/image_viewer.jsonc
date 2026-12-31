@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "default": "image-viewer",
+  "commands": [
+    {
+      "id": "image-viewer",
+      "summary": "View PNG, JPEG, BMP, GIF and WebP images",
+      "kind": "program",
+      "parser": "documentation-only",
+      "aliases": [],
+      "arguments": [
+        {"id": "path", "metavar": "PATH", "type": "string", "min": 0, "max": null,
+         "summary": "Image files in viewing order"}
+      ],
+      "options": [],
+      "constraints": [],
+      "subcommands": [],
+      "prose": [{"heading": "DESCRIPTION", "path": "image_viewer.md"}],
+      "policy": {
+        "option_mode": "leading",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+M44c battery trials
+
+Open Terminal as the live user. Use a fresh trial name each time.
+Before measuring, wait for startup to settle, unplug AC, and set panel
+brightness to match the baseline (24.70% in the first series).
+Turn off Lock on lid close in Control Panel > Power for all three trials.
+
+Lit idle, about 20 minutes:
+  shell ~/m44c/idle lit-1
+
+Blanked awake idle, about 21 minutes including setup:
+  shell ~/m44c/idle lid-1
+Close the lid within the first 30 seconds. Leave it closed for at
+least 21 minutes, then reopen it.
+
+Lit light desktop, about 4 minutes including setup:
+  shell ~/m44c/light light-1
+Keep Terminal visible. This runs the same 20 workload cycles as the
+first baseline series.
+
+Leave the machine alone during each run. When the command prints
+"Trial saved", the named folder under ~/m44c contains start and stop.
+Keep both files. Record the image used, starting charge range, USB stick
+and port, peripherals, graphics setting, and external elapsed time.
+Use the same setup and comparable starting charge for each image.

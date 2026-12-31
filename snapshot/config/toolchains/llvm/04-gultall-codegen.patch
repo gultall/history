@@ -1,0 +1,33 @@
+--- a/clang/lib/Driver/ToolChains/Gultall.h
++++ b/clang/lib/Driver/ToolChains/Gultall.h
+@@ -24,6 +24,11 @@
+   CXXStdlibType GetDefaultCXXStdlibType() const override { return CST_Libcxx; }
+   UnwindLibType GetDefaultUnwindLibType() const override { return UNW_CompilerRT; }
+   SanitizerMask getSupportedSanitizers() const override { return {}; }
++  bool SupportsProfiling() const override { return false; }
++
++  void addClangTargetOptions(const llvm::opt::ArgList &Args,
++                            llvm::opt::ArgStringList &CC1Args,
++                            Action::OffloadKind DeviceOffloadKind) const override;
+ 
+   void AddClangSystemIncludeArgs(const llvm::opt::ArgList &Args,
+                                 llvm::opt::ArgStringList &CC1Args) const override;
+--- a/clang/lib/Driver/ToolChains/Gultall.cpp
++++ b/clang/lib/Driver/ToolChains/Gultall.cpp
+@@ -106,6 +106,16 @@
+   getFilePaths().push_back(D.SysRoot + "/lib");
+ }
+ 
++void Gultall::addClangTargetOptions(const ArgList &Args,
++                                        ArgStringList &CC1Args,
++                                        Action::OffloadKind) const {
++  if (!Args.hasArg(options::OPT_mred_zone, options::OPT_mno_red_zone))
++    CC1Args.push_back("-disable-red-zone");
++  if (!Args.hasArg(options::OPT_fdirect_access_external_data,
++                   options::OPT_fno_direct_access_external_data))
++    CC1Args.push_back("-fno-direct-access-external-data");
++}
++
+ void Gultall::AddClangSystemIncludeArgs(const ArgList &Args,
+                                          ArgStringList &CC1Args) const {
+   if (Args.hasArg(options::OPT_nostdinc))

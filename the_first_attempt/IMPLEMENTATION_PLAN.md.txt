@@ -1,0 +1,625 @@
+# Pingu incremental implementation plan
+
+Status: Assignment 4 planning baseline, amended by the founder's [M00 option B decision](qualification/m00/option-b-decision.md), 2026-10-24; amended with the founder-requested early ThinkPad installation checkpoint, USB-first milestone order and per-milestone ThinkPad installation gates, 2026-10-26; amended with the founder-requested M05.5 resource-capacity checkpoint, 2026-10-31; amended with the founder-requested M06 `bc` and `pingsay` deliverables, 2026-11-03. No implementation, dependency qualification experiment, or milestone completion is claimed. This plan starts from the documentation-only repository at `trunk@1`; there is no accepted kernel, build system, driver, or runtime implementation to reuse here. Historical experiments are not an implementation baseline.
+
+## Critical dependencies and earliest integrated system
+
+The critical architectural dependencies are:
+
+1. Qualified boot/platform inputs and guaranteed resource ownership underpin process isolation, kernel objects, IPC, asynchronous I/O, and diagnostics.
+2. VFS-owned identities/cache and a qualified transaction/barrier boundary underpin ACL-bearing creation, durable replacement, identity/configuration transactions, and recovery. Native Rust extents/xattrs and the allocator/inode/journal machinery must satisfy the first writable checkpoint; supported native revisions preserve volume/journal continuity.
+3. Authenticated supervision and captured launch contexts underpin application bindings, private storage, consent, credentials, and graphical session admission. A process being runnable is neither service readiness nor authenticated application identity.
+4. Native loader/ABI and spawn/pipe/PTY adapters underpin the local toolchain. Full startup linking and actual configured runtime compatibility cannot be inferred from a static demo.
+5. Real restricted pre-login graphics, storage recovery, identity readiness, and the durable health probe underpin A/B confirmation and fresh installation. Login or Internet availability cannot substitute for, or be added to, the health predicate.
+6. Actual physical boot, device containment, entropy, wired connectivity, and power evidence underpin release. QEMU cannot close those obligations.
+
+The earliest useful integrated system is **M04**: UEFI disk boot, isolated static native processes, bounded IPC, a mounted native Rust ext4 volume, and a command-driven read/create/save/reboot workflow with enforced ACL/handle boundaries. **M03** is the earlier required read-only bootable VFS checkpoint; it proves the architecture joins up but makes no writable-durability claim. **M08** delivers an authenticated textual system with M06/M07 capabilities on the ThinkPad, copied from USB to internal NVMe and booted independently from it. **M11** adds a useful local graphical editing workstation. **M13** demonstrates the full developer workflow in QEMU and on the ThinkPad, still experimentally: native-engine hardening/continuity, installation/recovery and physical qualification remain release gates.
+
+The prioritized delivery sequence is M00 → M01 → M02 → M03 → M03.5 → M04 → M04.5 → M05 → M05.5 → M06 → M07 → M08 → M09 → M10 → M11: resource-based native capacity, authenticated users, full supported USB storage, ThinkPad NVMe installation and graphical login precede the dynamic runtime/SDK and graphical applications. Early programs use the existing static native interfaces. M12 adds networking and M13 integrates the developer workflow. M14 hardens native storage; M15 supplies games; M16/M17 complete recovery and release installation before M18 release qualification. Minimum technical prerequisites below still permit preparatory work in parallel; physical acceptance requirements are mandatory, not deferred to H02.
+
+## Authority, scope and acceptance rules
+
+The baseline is [VISION.md](VISION.md), [accepted requirements](design/requirements.md), the complete [design index](design/README.md) and its owning specifications, [decisions](design/decisions.md), [founder amendments](FOUNDER_REVIEW.md), [architecture response](ARCHITECTURE_RESPONSE.md), and [reconciliation disposition](RECONCILIATION_REPORT.md). The latest [Phase 3.5 review](PHASE_3_5_ARCHITECTURE_REVIEW.md) resolves AR-01–AR-05 and says **ready for milestone planning**, while retaining source/profile qualification and explicit final founder design acceptance. That disposition supersedes the original review's readiness judgment, not its useful failure scenarios.
+
+Accepted strategy is not qualified implementation. Exact ext4 profile/encoding, dependency configurations, crypto formats/parameters, pipe/PTY elaboration, resource sizing, and physical suitability remain gated. M00 records these distinctions and obtains the required design acceptance before implementation starts. Later milestones below specify outcomes, not prematurely selected crypto parameters or filesystem internals. The current assignment authorizes these planning artifacts only; future experiments and implementation require their own bounded authorization. No accepted requirement is weakened to make an intermediate checkpoint pass.
+
+Every milestone inherits the following completion requirements in addition to its own definition of done:
+
+**Concurrency design constraint (founder amendment, 2026-10-29):** Every subsystem must identify which operations genuinely require ordering or mutual exclusion. Independent operations are expected to make concurrent progress. Any broader serialization must be justified and surfaced for architectural approval.
+
+- A bounded specification links the owning contracts, enumerates supported interfaces and omissions, and names its evidence. Implementers choose private algorithms, layouts, locks and local tuning within those contracts. New authority/durability semantics or changed product scope return to the appropriate design/founder gate.
+- Automated results identify revision/image, SDK/catalog, dependencies, platform configuration, seeds, failure cuts, selected tests, terminal results and cleanup. Manual results record procedure and observation. Planned tests are never recorded as executed. Required unsupported features fail acceptance rather than becoming passing skips.
+- Diagnostics exist before injecting the corresponding faults: boot stage, process/job and service instance, mount/engine, operation phase, resource charge, and recovery reason as applicable. Secrets are excluded. Baseline and post-cleanup accounting distinguish reclaimable resources from bounded, justified quarantine; unexplained growth fails.
+- Run tests for both the new behavior and affected earlier integrated paths. Model failures at admission, authority check, publication, durability, terminal completion and cleanup. Use declared sacrificial images/devices for destructive tests. The storage fault model in [integration verification](design/integration-verification.md) constrains successful barriers; arbitrary hardware corruption is not silently included in an old/new durability promise.
+- Keep the root `Justfile` and `README.md` build/run/validation command table current with each executable milestone. Provide stable commands for the latest local image and its relevant checks; update or remove stale recipes in the same change that alters their behavior. Hardware-dependent commands must fail clearly when hardware is unavailable. Review evidence remains separately identified by revision and image.
+- Structure systems code by responsibility: small documented public contracts, private implementation details, narrow visibility, and explicit unsafe, ownership, synchronization and error boundaries, using idiomatic Rust and systems programming practices. Before each implementation commit, every committed Rust crate must pass Clippy with warnings denied, and the full build must have no warnings or errors. Keep `just check` and `just build` enforcing this as crates are added; lint exceptions require a local justification and review. Hooks do not substitute for the implementer's validation and whole-tree inspection.
+- Independent implementation review and founder/delegated-maintainer acceptance are required by [development process](development-process.md). Evidence and residual risks accompany the accepted change. Passing tests alone does not authorize claiming milestone acceptance.
+- Follow `how_to_vc.md`: `vc switch`, focused `vc commit` after validation and whole-tree inspection, authorized `vc push`, then verify integrated revisions. Preserve unrelated changes. Accepted implementation/integration milestones are eligible checkpoints for `vc tag`, only with acceptance and an established tag name. This plan invents no release number or tag naming convention. Planning/source-audit commits are not completed implementation checkpoints.
+
+Partial enforcement is not completion. M02 may use provisioned test identities; it must enforce implemented handle/MMU/authority contracts. M03 may omit mutations, but native metadata still fails closed. Before M06 there are no claims of authenticated login, persistent consent or application-private acquisition. Missing operations are explicitly unsupported and are not advertised as a complete immutable interface revision. No permissive implementation is credited as security enforcement; no public temporary interface may contradict the eventual contract.
+
+## Dependency order and integration checkpoints
+
+Dependencies below are minimum completion prerequisites, not a requirement to wait before all preparatory reading. Every implementation milestone additionally requires M00's applicable qualification and acceptance gates. If a new dependency/configuration is introduced, reopen its gate before incorporation.
+
+| ID | Outcome | Direct prerequisites |
+| --- | --- | --- |
+| M00 | Qualified planning inputs and implementation admission | Reviewed documentary baseline |
+| M01 | Reproducible firmware disk boot, diagnostics and ThinkPad boot-image delivery | M00 |
+| H01 | Earliest physical platform feasibility checkpoint | M01, founder-supplied machine |
+| M02 | Isolated communicating processes under SMP and pressure | M01 |
+| M03 | Early bootable native read-only VFS prototype | M02 |
+| M03.5 | Concurrent kernel operations without a global lock | M03 |
+| M04 | Persistent native file workflow and scoped Save (in development) | M03.5 |
+| M04.5 | Concurrent independent disk I/O without volume-wide work serialization | M04 |
+| M05 | Supervised services, jobs and command streams | M04.5 |
+| M05.5 | Resource-based native memory and scalable process/object capacity | M05 |
+| M06 | Authenticated users and locally controlled application authority | M05.5 |
+| M07 | ThinkPad USB/FAT32 read/write, textual interchange and result export | M06, H01 |
+| M08 | ThinkPad USB-to-NVMe bitblast and usable installed textual system | M07 |
+| M09 | Recoverable pre-login and authenticated graphical session | M08 |
+| M10 | Eager dynamic runtime and usable native SDK | M09 |
+| M11 | Graphical editing, file management, terminal and USB desktop integration | M10 |
+| M12 | Authorized dual-stack networking and authenticated retrieval | M10, M06, M08 |
+| M13 | Integrated local C/C++/Lua development workflow | M11, M12 |
+| M14 | Native Rust ext4 hardening and recovery continuity | M04, M08 |
+| M15 | Mines and Fifteen as installed native applications | M11 |
+| M16 | A/B trial boot, real health and independent recovery | M09, M14 |
+| M17 | Self-contained USB installation and untouched-data update | M12, M07, M15, M16, M13 |
+| H02 | Physical workstation/device qualification | M11, M12, M08 |
+| M18 | Sustained integrated qualification and first release | M13, M14, M15, M17, H02 |
+
+M04, M08, M11, M13, M16, M17 and M18 are explicit multi-subsystem integration gates. Every M09–M17 milestone additionally has the current-image ThinkPad installation gate below. M14 reruns M04 at hardening and every already-completed consumer gate before integration. M17's dependencies ensure its image contains actual tools and games. H02 adds combined workstation/power qualification; it cannot defer the hardware functionality already required at M07–M17.
+
+Keep the execution/ownership/IPC foundation and VFS transaction/cache boundary under coherent review. The prioritized sequence delivers authentication and usable physical storage before the dynamic SDK. Preparatory runtime work may proceed independently, but its delivery checkpoint follows graphical login. After M11, network/tool ports and games can advance separately with integrated-image regression. Native read-only storage starts at M03; native writable core work finishes at M04. M14 hardening uses retained format fixtures and VFS tests. Optional Python/DOSBox work must not block these paths.
+
+### Renumbering reference
+
+This revision replaces the previous milestone numbering as follows. Historical qualification records retain their original identifiers and revision context; current planning and design references use the new IDs.
+
+| Previous ID | New ID | Scope |
+| --- | --- | --- |
+| M06 | M10 | Dynamic runtime and SDK |
+| M07 | M06 | Authenticated users |
+| M07.5 | M08 | ThinkPad bitblast installation |
+| M08 | M09 | Graphical login/session |
+| M09 | M11 | Graphical applications, plus USB desktop integration |
+| M10 | M12 | Networking |
+| M11 | M13 | Developer workflow |
+| M12 | M14 | Native filesystem hardening |
+| M13 | M07 and M11 | USB storage/textual tools first; desktop integration later |
+| M14 | M15 | Games |
+| M15 | M16 | A/B recovery and health |
+| M16 | M17 | Complete installation/offline updates |
+| M17 | M18 | First release |
+
+### Current-image ThinkPad installation gate — M09 through M17
+
+**Each milestone M09–M17 must deliver and install its own current milestone system on the ThinkPad using Pingu's `bitblast` path.** An earlier M08 image, an old known-working image, a boot-only payload, or QEMU-only results cannot satisfy any of these milestones. The installed image contains the milestone's new functionality and all integrated prerequisites and previously completed milestone capabilities; identify the exact candidate revision, source USB image, target image/manifest and hashes in the evidence. Rebuild and refresh the USB payload for every candidate being accepted.
+
+For each milestone, boot the current candidate's USB environment, use its authenticated local `bitblast` command to write and verify the candidate on an explicitly selected sacrificial NVMe, power off, remove the USB, and cold-boot from NVMe. At M16/M17 first verify no-login health confirmation; then log in, exercise that milestone's new functionality on the ThinkPad, rerun the inherited tool/save/reboot workflow and verify persistence. Record NVMe boot/root/data identities and milestone-specific results under `qualification/` with the revision/image identity. Provide maintained build/media-preparation/bitblast/physical-check recipes and README instructions when implemented. Missing hardware or a required physical driver leaves the milestone incomplete; QEMU and preparatory work may continue but do not substitute for this gate.
+
+`bitblast` remains an explicitly confirmed destructive fresh-image transfer, with the M08 target-selection, source validation, flush and readback protections. Use separate sacrificial targets or backed-up test fixtures; no user-data preservation is claimed for bitblast. This recurring gate is additional to M16's health/recovery tests and M17's complete installer and byte-preserving offline-update tests. From M16 onward the installed candidate must use the real trial/health protocol; earlier milestones use the documented experimental repeat-boot procedure without fabricating confirmation. H02 and M18 repeat broader integrated qualification and cannot absorb missing per-milestone installation evidence.
+
+### Early ThinkPad image delivery and hardware testing
+
+**Deliver an image suitable for attempting ThinkPad UEFI boot as early as possible, with M01 completion as the required handoff point. Run H01 immediately afterward when the machine is available. Neither image delivery nor H01 depends on M09, M07 or M17, or on having an installer.** H01 appears directly after M01 in both the dependency table and milestone definitions to make this scheduling explicit.
+
+The initial artifact is a host-prepared UEFI-bootable disk image, suitable for writing to dedicated removable media, with an EFI fallback boot path, kernel/bootstrap payload, build identity, integrity checksum and preparation/boot/diagnostic instructions. Booting it must not install to or modify the ThinkPad's internal disk. Firmware may load the bootstrap before ExitBootServices; early execution can use those retained resources without a runtime USB mass-storage or internal-storage driver. After handoff, no firmware boot-service device I/O is permitted. Missing runtime drivers are explicit limitations, not reasons to delay the initial boot image. Provide visible boot-stage/failure diagnostics because physical serial is not assumed.
+
+**M08 requires an early experimental installation path immediately after M07:** Pingu reads its boot USB through runtime drivers, runs a privileged `bitblast` command to write a prepared immutable OS disk image onto an explicitly selected sacrificial ThinkPad NVMe target, and boots a textual system with M06 authentication and M07 USB capabilities from that target with the USB removed. M07 first supplies qualified read/write USB storage, textual interchange and the local console; M08 adds NVMe and image transfer without waiting for H02 or the graphical desktop. Host-assisted provisioning remains useful for preparing the source USB and earlier probes, but cannot satisfy M08's Pingu-performed transfer. Full configurable installation/update remains M17, graphical boot-health acceptance is M16, and final release qualification is M18.
+
+Refresh the hardware image as runnable capabilities arrive: use M04 to exercise physical storage/save/reboot when its driver is ready; M08 is the mandatory USB/NVMe installed-system checkpoint, and M09 adds input, graphical session and recovery tests. These incremental probes do not wait for full installer delivery or H02's final workstation qualification. If the machine arrives later, immediately inventory and run the earliest available probes, record accumulated debt, and qualify each driver before depending on it. Hardware unavailability does not delay delivery of the M01 generic UEFI artifact and instructions; record its physical validation as pending. It leaves H01, M07/M08 and the M09–M17 installation gates incomplete. QEMU preparation may continue without claiming milestone acceptance. Driver/platform additions discovered by H01 remain inventory-backed work, not guessed ThinkPad specifications.
+
+## Milestone definitions
+
+### M00 — Qualification and implementation admission
+
+**Purpose/outcome:** Make expensive commitments reviewable before implementing their consumers; preserve the architecture's unresolved evidence honestly.
+
+**Contracts:** [Dependency qualification](design/dependency-qualification.md), [filesystem profile](design/filesystem-profile.md), [development tools](design/development-tools.md), [identity/security](design/identity-security.md), [evidence](design/evidence.md), D009/P003/P016 and the Phase 3.5 qualification gates. **Prerequisite:** reviewed baseline only.
+
+**Required functionality/deliverables:** Produce the complete immutable source/configuration/license inventory, distinguishing host tools from shipped code. Following approved option B, qualify the independent native ext4 design and permissible source/reference/host-tool closure: reusable Rust boundaries, bounded transaction admission/abort, create-plus-ACL and replacing publication traces, device persistence, single data cache, journal/orphan behavior and compatibility across supported native revisions. The rejected temporary-engine audit is historical evidence, not a remaining C-integration prerequisite. Qualify/freeze format and security metadata only from that evidence. Elaborate native pipe/PTY ownership, close/EOF/hangup, cancellation and adapters before ABI assignment; complete the semantic catalog and P017 adapter mapping. Pin security formats/configuration and parameter-selection evidence before detailed M06 commitments; qualify entropy/TLS/trust and bounded stateful DHCPv6 integration direction. Include ACPI, FAT name/case, text/fonts, JSONC, timezone and runtime transitive dependencies. Specify bounded experiments X01–X08 in the risk register and obtain separate authorization where execution is needed. Record final founder design acceptance after required static gates, retaining runtime evidence as open.
+
+**Permitted omissions:** No OS implementation is needed to finish documentary/source gates. Runtime and physical proofs remain assigned to later milestones; physical-dependent parameter measurements stay conditional. A failed foundational audit prevents completion rather than becoming an omission.
+
+**Invariants:** No unqualified candidate becomes accepted by being named in a table. No GPL filesystem translation, invented flush success, weakened crypto or new process ABI to make a port compile. Mechanical schema work cannot decide missing semantics.
+
+**Validation:** Automated inventory/hash/license-closure and cross-reference checks when inputs exist; authorized host experiments inspect actual emitted objects and unresolved symbols. Manual review traces transactions and adapters to owning requirements, verifies source provenance and acceptance disposition. **Negative cases:** missing notices/transitive source, unimplemented persistence hook, hidden fork/dlopen, unknown relocation, unsupported crypto contract, inconsistent native metadata capacity. Each blocks the affected commitment with an evidenced report.
+
+**Done:** Required pre-acceptance audits, affected interface/security planning gates and final design acceptance have recorded dispositions; an executable qualification plan assigns every E001–E022 obligation without calling future tests passed. **Risks:** R01–R05, R08, R10, R12; an audit can expose a genuine architecture/cost conflict requiring review.
+
+### M01 — Firmware disk boot with reliable diagnostics
+
+**Purpose/outcome:** A reproducibly built Rust-core modular kernel boots from a real QEMU system disk and reports trustworthy success or a bounded failure; an early UEFI image is delivered for ThinkPad boot testing immediately after this milestone.
+
+**Contracts:** [Platform](design/platform-devices.md), [boot layout](design/boot-recovery.md), [selftests](design/selftests.md), D002/D005/D009. **Prerequisite:** M00.
+
+**Required:** Host cross-build/image tooling; pinned Q35/UEFI/ACPI configuration with explicit devices and CPU features; GPT/ESP, reserved boot-control, equal A/B slots, recovery and data layout; bounded capsule/handoff parser; memory ownership and ExitBootServices; early exceptions, monotonic timer and efficient boot-idle behavior. Show the requested classic-Mac-style Pingu splash with actionable failure output. Establish host serial framing, independent timeout, build/run identity, panic records and recovery boot selection. Freeze distributed disk/handoff fields before distributing an image. Deliver the host-prepared physical boot image, EFI fallback path, checksum/build identity and preparation/boot instructions defined above; expose boot stages and failures on the framebuffer without assuming a serial connector. The initial image boots without installing to the internal disk.
+
+**Omissions:** One explicitly selected engineering generation; no trial promotion/update, VFS, user process, network or desktop. Direct kernel boot may help debugging but cannot pass this milestone. Recovery may be diagnostics-only, with storage tools added later. Runtime physical storage/USB drivers and an installer may be absent; the already-loaded bootstrap must still permit early boot probes. Actual ThinkPad qualification is H01, not an inferred result of image creation.
+
+**Invariants:** Reserved layout supports P018 unchanged; no ext4 dependency in firmware loader, mixed generations, continued boot-service device I/O, fabricated known-good health or production privileged serial control. Architecture-specific addresses and portable identities remain distinct.
+
+**Validation:** Automate clean rebuild, disk boot, capsule bounds/hash failures and host verdict handling in KVM and software-emulated fallback; manually inspect splash/diagnostic and recovery selection, and verify the delivered image/preparation instructions support ordinary UEFI removable-media boot rather than QEMU-only host injection. Actual ThinkPad execution follows in H01. **Negative:** memory-map retry, overlapping ranges, corrupt capsule, stalled/disconnected serial, forged/truncated result text, guest hang and missing terminal record. All fail or diagnose within declared bounds.
+
+**Done:** Repeatable firmware-to-kernel boot and diagnostic recovery produce complete trustworthy records without host kernel injection; the physical boot image, checksum and instructions are delivered and ready for H01 without waiting for an installer. If hardware is unavailable, label physical validation pending rather than withhold the artifact. **Risks:** R05, R10, R12; unqualified firmware framebuffer and boot-record persistence.
+
+### H01 — Earliest physical platform feasibility
+
+**Purpose/outcome:** Discover actual ThinkPad constraints while generic platform changes remain relatively contained.
+
+**Contracts:** [Platform](design/platform-devices.md), D001/D002/D005, E001/E003/E006/E007/E015. **Prerequisites:** M01 and founder-supplied ThinkPad P16 Gen 2; no machine-specific design before supply.
+
+**Required:** Inventory exact firmware, CPU/features, disk/controller, framebuffer, USB/input, entropy, wired path and power interfaces. Boot the delivered M01 image through firmware from host-prepared dedicated media without installing to the internal disk, and capture framebuffer/available serial diagnostics; inspect primary device contracts for runtime ownership, persistence, bounded DMA containment and idle/wakeup. Identify necessary class drivers, a designated wired adapter if needed, and sacrificial-device/test collection provisions. Schedule physical probes as each software path becomes runnable; explicitly list unavailable drivers/evidence.
+
+**Omissions:** Full workstation, internal-disk installation, runtime USB/storage drivers not needed by the loaded bootstrap, and target performance may remain absent. USB storage and local console are required at M07; NVMe and experimental internal-disk installation are required at M08; complete release installation acceptance remains M17/M18. No guessed controller or assertion that framebuffer survives merely because UEFI displayed it.
+
+**Invariants:** Accepted hardware deferral is not QEMU-only release authorization. No unsafe register probing of unknown devices or firmware drivers retained after handoff. Lack of serial requires a real local collection path later.
+
+**Validation:** Automated capture/compare of boot/build/platform records where available; manual firmware boot, framebuffer/boot error visibility and inventory review, with power/entropy documentation checks. **Negative:** absent device, unsupported feature, failed boot services exit, unusable display, inaccessible diagnostics and no credible wired/entropy/containment path.
+
+**Done:** Reproducible physical boot and evidence-backed driver/qualification work list exist, or a concrete blocker is escalated before declaring completion. Missing hardware leaves H01 open while QEMU work proceeds. **Risks:** R02, R05, R08; hardware may expose accepted later design debt.
+
+### M02 — Isolated processes that communicate and survive pressure
+
+**Purpose/outcome:** Static native programs communicate, run threads on SMP, and fail independently while the supervisor/test harness remains alive.
+
+**Contracts:** [Execution/authority](design/execution-authority.md), [memory/I/O](design/execution-memory-io.md), [IPC](design/ipc.md), [interfaces](design/interface-contracts.md), [loader](design/loader-profile.md); P001–P006, D004/D006, F005/F008. **Prerequisite:** M01.
+
+**Required:** Transactional static-PIE spawn from immutable bootstrap images, threads/TLS, preemption, SMP startup/shootdowns, process exit and jobs; rights-bearing handles and attenuation; captured syscall records; isolated zeroed mappings and W^X; strict commitment and explicit speculative memory with bounded reclaim/faulting-process termination. Enforce service no-overcommit, accountable shared objects and emergency reserves. Implement channels/atomic attachments, wait/events, robust mutex recovery/priority donation and counting semaphores. Provide exact discovery for implemented operations, minimal C/Rust bindings, crash records and isolated API selftests.
+
+**Omissions:** Filesystem-backed executables, dynamic linking, authenticated human login and persistent application identity. Provisioned test identities and constrained bootstrap grants are allowed; they are not account security completion.
+
+**Invariants:** No implicit inheritance/fork, client-asserted identity, lost resource charges or unimplemented advertised revision. Cancellation is not rollback. Mapping lifetime differs from handle lifetime; generic I/O request/completion ownership must accommodate later DMA. Preserve future portability, VM state separation, swap/victim-policy and retained-module/TLS extension boundaries.
+
+**Validation:** Automate ping/pong with transferred shared memory, cross-user memory/handle denial, allocation-boundary spawn failure, thread/TLS cleanup, SMP contention and wait/idle races. Manually inspect fault reports and forward progress under CPU pressure. **Negative:** stale/wrong handles, unmap during result capture, queue/handle exhaustion, owner thread death/repair death/poison, semaphore overflow and cancel/handoff races; guaranteed versus speculative competing faults, service overcommit attempts, identifier reuse and malicious W+X aliases.
+
+**Done:** Faulting or exhausting one job leaves independent processes responsive; no partially running failed spawn or unexplained retained resources; required primitive and discovery tests pass on SMP. **Risks:** R02, R06, R10; foundational races and incorrect commitment accounting.
+
+### M03 — Early bootable native read-only VFS prototype
+
+**Purpose/outcome:** Required amended P016 prototype: disk boot, kernel block discovery and VFS file access with a serial-identified native Rust read-only engine.
+
+**Contracts:** [Filesystem profile](design/filesystem-profile.md), [storage](design/storage.md), [platform](design/platform-devices.md), R001/P016. **Prerequisite:** M02 and completed M00 filesystem/source gate.
+
+**Required:** Interrupt-driven VirtIO block, asynchronous requests and barrier capability reporting; device instances, bounded DMA bounce/quarantine admission and late-completion diagnostics. Mount the qualified ext4 profile read-only through independently implemented native Rust inode/directory/extent/xattr parsing and VFS integration. VFS owns identities, handles and authoritative data cache. A userspace probe reads/enumerates a file and native ACL through VFS; launch a static executable from immutable mounted backing. System root matches the capsule; mutable data retains its separate reserved region.
+
+**Omissions:** Writable mount, journal mutation, scoped Save and usable accounts. Read-only coverage must be displayed in results; unsupported dirty volumes enter diagnosis rather than being exposed unrecovered.
+
+**Invariants:** Rust modules use checked disk-format interfaces and caller-owned transaction contexts; no GPL translation, lwext4 runtime, exposed internal pointers or second authoritative data cache. Native malformed metadata never becomes foreign world access. Direct application DMA is disabled without cessation evidence; release of a caller buffer requires stopped CPU access as well as safe device ownership.
+
+**Validation:** Automated boot/VFS/read/ACL fixture tests, malformed extents/xattrs/features and resource limits; timeout/reset-failure tests immediately overwrite released caller buffers and exercise shared aliases/owner exit. Manually inspect engine identity, mount/error logs and source boundary. **Negative:** absent disk, invalid profile, I/O/pin failure, queue overflow, stale device generation, failed reset with late DMA, exhausted quarantine and illegal restart.
+
+**Done:** Real disk boot and mounted-file access pass with reusable modules, source closure and honest read-only coverage; retained device backing is bounded/accounted and cannot reach released application bytes. **Risks:** R01, R02, R05; emulator behavior is not physical containment evidence.
+
+### M03.5 — Concurrent kernel operations without a global lock
+
+**Purpose/outcome:** Remove global execution serialization so unrelated processes
+can execute kernel operations concurrently on different CPUs. During M03.5,
+M04 was paused and its four unpublished commits were preserved on `M04_dev`.
+
+**Contracts:** [SMP synchronization](design/synchronization.md), existing execution,
+memory, IPC, authority and device lifetimes. **Prerequisite:** M03.
+
+**Required:** No global lock serializes unrelated syscalls; independent process
+operations progress concurrently; every shared structure has documented ownership
+and synchronization; blocking never retains locks needed for unrelated progress;
+cross-subsystem lock ordering is explicit and checked; SMP stress covers concurrent
+creation, termination, object access and memory operations. Global locks are
+prohibited unless explicitly founder approved.
+
+**Design and implementation plan:** [M03.5 agent plan](qualification/m03.5/PLAN.md)
+provides the staged conversion, race protocols, acceptance matrix and evidence
+requirements. Proposed design discussion precedes runtime implementation.
+
+**Validation:** Warnings-denied `just check`, clean `just build`, native/storage
+regressions, deterministic race/lock-checker negatives and 1/2/4/8-CPU stress.
+Real parallel progress requires KVM evidence, not only serialized TCG execution.
+
+**Done:** All six criteria have source/image-bound evidence and reviewed unsafe,
+lifetime and lock-order boundaries. The implementation agent hands off local
+commits without publishing or tagging. After independent validation and required
+acceptance, the reviewer integrates using `vc push`, then creates and verifies
+`vc tag no_lock` on the accepted trunk revision.
+Documentation or partial lock removal alone cannot receive the tag.
+
+### M04 — Persistent files and repeated scoped Save
+
+**Purpose/outcome:** Earliest useful integrated command workflow: create/read/modify a native file, save twice through one grant, reboot and recover it.
+
+**Contracts:** [Storage](design/storage.md), [filesystem profile](design/filesystem-profile.md), [permission mapping](design/permission-compatibility.md), P001/P002/P007/P016/P017, R003. **Prerequisite:** M03.5, accepted at `no_lock = trunk@111`. Founder-directed M04 resumption on 2026-10-28 preserves and rebases the four local commits on `M04_dev`; milestone acceptance remains outstanding.
+
+**Required:** Native Rust writable allocation/inode/directory/extent/xattr/journal/checkpoint/replay integration with bounded transaction admission and real compound transactions/barriers, create-plus-ACL, directory-relative resolution, retained-object links and replacing rename/orphans, offsets/append, sparse files, ACL revisions/templates and P017 mapping. Implement coherent buffered/private/shared-mapped I/O, truncate/shootdown/sync and writeback-error observation. Complete VFS-owned G: private staging, sealing, one active/result slot, publication/cursor linearization, successor access and acknowledgment. Recovery adds read-only inspection, explicit replay/orphan/native-ACL repair and export. A test broker may issue grants under provisioned authority; GUI consent waits for M11.
+
+**Omissions:** User-facing picker, real password login, complete desktop and automatic generation updates. Native writable core/recovery requirements are not deferred to M14. No omission of durability for an operation reported as durable.
+
+**Invariants:** Old handles retain old objects; no sibling grants, automatic retargeting or cross-reboot receipt claim. Prepublication failures leave target unchanged; postpublication uncertainty remains visible and freezes unsafe mutation. ACL changes are coherent; policy edits do not revoke issued lineage rights.
+
+**Validation:** Automated create/save/reboot, all P001 examples and P017 cases, all AR-03 traces, mapped-write/truncate/sync stress and model-based cuts at every journal write/barrier, including torn/reordered writes within the documented fault model. Independently inspect recovered images. Manually run the command workflow and explicit recovery/export on a sacrificial damaged image. **Negative:** full disk/journal, seal aliases, two editors, lost prepare/commit reply, broker death, external replacement/ABA, parent/entry move, ACL race, orphan leak, invalid native metadata and flush failure.
+
+**Done:** Acknowledged saves survive permitted crashes; unacknowledged states match the contract; two saves need one grant, unrelated replacements conflict, and bounded cleanup/recovery pass. Retain immutable fixtures as the native revision/recovery continuity corpus for M14. **Risks:** R01, R02, R03, R06; new native transaction and recovery logic expands this checkpoint's implementation and verification work.
+
+### M04.5 — Concurrent independent disk I/O
+
+**Explicit goal (founder amendment, 2026-10-29):** Independent storage operations must be capable of progressing concurrently when their affected resources, ordering constraints, and underlying device capabilities permit it. No system-wide worker, queue, or lock may impose serialization on unrelated operations without an explicitly approved architectural justification.
+
+**Purpose/outcome:** Remove M04's volume-wide serialization of work and allow independent disk I/O to proceed concurrently. Founder mandated this milestone on 2026-10-29 while approving the bounded CPU0 volume worker for M04 only. This is a mandatory checkpoint before M05, not a throughput optimization deferred indefinitely.
+
+**Prerequisite:** Accepted M04. **Contracts:** Storage, filesystem profile, synchronization, execution/memory/I/O and P007 scoped Save.
+
+**Required:** Replace the single CPU0 request execution dependency with explicit resource-scoped ownership and concurrent independent I/O. Within the resource, ordering and device-capability conditions of the explicit goal, independent reads and data operations must progress without waiting for unrelated requests, device completion or result delivery. Any shared execution gate across independent volumes requires explicit architectural justification and approval. Serialize only actual namespace, journal, inode/range and shared-offset conflicts. Define cache/page lifetime, DMA ownership, cancellation, bounded admission, transaction ordering and failure containment before implementation. Preserve one coherent buffered/shared-mapped authority, private-map semantics, truncate/shootdown safety, Save publication/cursor atomicity, ACL checks and retained receipts. Do not merely move the queue to another CPU or replace it with a global lock.
+
+**Validation:** Instrument actual guest I/O to prove overlapping outstanding independent operations and completion of unrelated work while a selected request or result delivery is deliberately stalled. Cover independent files on one volume and separate volumes; distinguish necessary same-resource ordering from unrelated progress. Include multicore mixed read/write/mapping/truncate/Save stress, cancellation/process exit, quota exhaustion, device errors/timeouts, exact cleanup and regression of the complete M04 crash/recovery suite. Test probes must reject a deliberately serialized baseline. Record source/image identities, dependency evidence and repeatable maintained recipes; throughput alone is insufficient.
+
+**Done:** Independent review confirms concurrent independent disk I/O, no unapproved serialization of unrelated work, preserved durability/authority/lifetime invariants and passing positive, negative and regression gates. The M04 exception expires at this checkpoint. No implementation of M04.5 is authorized by merely adding this plan.
+
+### M05 — Supervised services and useful command streams
+
+**Purpose/outcome:** Init starts an editable service graph and supervised command jobs; a serial command interface uses real pipes/PTYs and can diagnose/restart a failed service.
+
+**Contracts:** [Services](design/services-launch.md), [service configuration](design/service-configuration.md), [JSONC](design/configuration.md), [compatibility](design/compatibility.md), [scripts](design/script-launch.md); P003/P004/P009, D007, F001/F004. **Prerequisite:** M04.5; pipe/PTY semantic gate from M00.
+
+**Required:** Static init, private readiness, authorized discovery, generations, bounded restart/backoff, job stop/admission, desired-versus-active configuration and full-snapshot validation/apply tools. Enforce service reservations including retained old-instance resources. Implement pipes/PTY ownership, backpressure/EOF/hangup, foreground cancellation, basic native spawn shell and utility paths. Shared userspace shebang capture/alias library is exercised using a test ELF interpreter; actual Lua follows M13. Implement orderly shutdown with storage/device quiescence and bounded init-death diagnostics.
+
+**Omissions:** Graphical terminal, dynamic services, real authentication, complete shell/build grammar and Lua runtime. Test identities do not permit shipping a public unauthenticated administrator shell.
+
+**Invariants:** Editing is not activation; invalid required-service configuration enters recovery without privileged fallback. No service overcommit, unbounded helpers/restart, process-group escape, silent endpoint rebinding, or replay of unknown launches. Kernel spawn remains ELF-only.
+
+**Validation:** Automated readiness/cycle/reload tests, job-stop/spawn races, pipe EOF under descriptor duplication, PTY close/echo/raw/canonical behavior, interpreter snapshot races and charge reclamation. Manually edit a manifest, observe rejected validation and active revision, restart a service, interrupt a command and shut down. **Negative:** service impersonation, inherited endpoints, secret-bearing arguments, invalid JSONC/duplicates/overflow, symlink substitution, incomplete script capture, lost launch reply, init death and failed shutdown flush.
+
+**Done:** Command jobs and restartable services work through native interfaces; lifecycle, configuration and shutdown failures leave diagnosable bounded states. **Risks:** R03, R06, R07, R10; stream adapters and service dependencies can hide authority/cleanup errors.
+
+### M05.5 — Resource-based native memory and scalable kernel capacity
+
+**Purpose/outcome (founder-requested milestone, 2026-10-31):** Replace the bootstrap runtime's small fixed memory, process, thread, handle and object capacities with capacity based on usable machine resources. An ordinary application may allocate and commit memory up to available system backing without an arbitrary per-process or per-domain memory ceiling, unless an explicit workload policy imposes one. A process on a machine with gigabytes of available RAM must be able to use gigabytes. Merely raising constants or advertising larger ABI limits does not satisfy this milestone.
+
+**Prerequisite:** Accepted M05. This is a mandatory checkpoint before M06. **Contracts:** [Execution/memory/I/O](design/execution-memory-io.md), [execution/authority](design/execution-authority.md), [synchronization](design/synchronization.md), [services](design/services-launch.md), [service configuration](design/service-configuration.md), [loader](design/loader-profile.md), [native SDK](design/native-sdk.md), [interfaces](design/interface-contracts.md); P003/P004/P005/P009. This definition authorizes planning; implementation and milestone acceptance follow the existing admission/review workflow.
+
+**Memory deliverables:**
+
+- Replace the `1024 + 6 * CPUs` runtime pool with a physical-frame allocator over the validated usable firmware memory map. Exclude firmware/runtime, MMIO, kernel/image, device and other retained allocations; explicitly handle holes, ownership transitions and RAM above 4 GiB. Allocate frame metadata proportionally and account for it. CPU-local caches remain bounded optimizations over shared capacity, never ownership partitions or CPU-based application memory ceilings.
+- Remove the ordinary-domain 256-page cap. The default ordinary application profile has no additional fixed memory ceiling and no up-front reservation of all available RAM. A privileged launcher can impose a smaller explicit domain budget; descendants inherit it and cannot escape it. Explicit limits are policy, not the amount physically preallocated at launch.
+- Preserve separate virtual reservation, guaranteed commitment, resident backing and explicit speculative allocation. Guaranteed admission reserves backing and essential metadata atomically; demand population cannot consume somebody else's guarantee. Private writable copies need backing commitments. Charge resident speculative backing, shared objects, page tables, kernel metadata and pinned resources without double charging shared physical frames. Track mapping/reference metadata separately. Speculation cannot consume guarantees, protected reserves or pinned backing.
+- Retain guaranteed service-instance reservations, including resources retained by old instances during restart. Service helpers cannot request speculative backing. Ordinary uncapped jobs must not be admitted through a service path that reserves their hypothetical maximum memory. Distinguish reservation from a maximum throughout launch, configuration and accounting.
+- Implement bounded pressure/reclaim and explicit allocation failure under P004. Clean reconstructible caches are reclaimable; dirty data requires successful writeback before reclamation. Preserve the faulting-process policy for unresolved speculative faults. No implicit global victim killing or unbounded writeback/retry is introduced. Size and report protected recovery reserves from documented kernel/service needs and workload evidence; fixed percentages or the old 128-page reserve alone are not qualification.
+- Remove related address-range, frame-index and mapping-size bottlenecks: ordinary user address spaces must support multi-gigabyte mappings; shared-memory objects must support at least 1 GiB where backing permits. Make user stack reservation/commitment and static TLS sizing explicit and configurable, supporting an 8 MiB stack reservation with guaranteed permitted growth and at least 64 KiB static TLS per thread. Do not eagerly populate every reserved stack. Preserve guard pages, ELF validation, alignment and fault containment.
+
+**Process, thread, handle and object deliverables:** Replace fixed global arrays and per-process tables with incrementally allocated registries/tables and retained, generation-checked identities. Growth allocates only needed storage, is fallible before publication and unwinds completely. Preserve narrow synchronization boundaries, stable granted rights, exact reference ownership, retained domain charges and safe deferred retirement. Remove thread admission's dependence on CPU count; CPUs determine execution parallelism, not the number of threads that may exist.
+
+The following are initial policy/capacity targets, not preallocated storage or claims of industry-standard numbers. For the per-GiB targets, use usable RAM and document rounding and any metadata-budget constraint. Runtime capacity remains limited by real memory; conservative safety bounds must be visible, configurable and justified by evidence rather than hidden ABI constants.
+
+| Bootstrap limit | M05.5 replacement |
+| --- | --- |
+| 16 global processes | Growing registry; initial global admission target of 1,024 processes per GiB of usable RAM. |
+| 259 global thread slots; lower CPU-derived admission | Growing registry; initial global admission target of 8,192 threads per GiB, independent of CPU count. |
+| 4 processes per domain | Configurable ordinary-job default of 256; privileged policy may raise it or select resource-limited-only admission. |
+| 8 threads per domain | Configurable ordinary-job default of 2,048; privileged policy may raise it or select resource-limited-only admission. |
+| 128 domain handles | No small aggregate default count ceiling; charge memory and allow explicit optional quotas. |
+| 64 handles per process | Chunked growing table supporting at least 65,536 simultaneous handles per process, with configurable policy ceilings. |
+| 24 domain objects | No small aggregate default count ceiling; charge memory and allow explicit optional quotas. |
+| 128 global objects | Growing registry supporting at least 262,144 simultaneous objects on the 8 GiB qualification machine, subject to accounted backing. |
+
+Task count quotas remain distinct from byte accounting to contain spawn storms and scheduler costs. Optional unlimited count policy means no additional count quota, not immunity from global resource admission. Never allocate a maximum-sized table, stack set or object payload array at boot or domain creation. Service profiles select their own measured limits rather than inheriting ordinary application defaults.
+
+**ABI, configuration and diagnostics:** Audit slot/generation encodings, frame indices, physical/virtual arithmetic, reference counts, notification bitmaps, wait/donation tracking, teardown queues, global scans and capacity-sized stack scratch arrays. Increasing capacity must not introduce a global lock or serialized worker for unrelated work. Version affected immutable ABI/configuration contracts and regenerate catalogs/bindings together with all native clients. Replace bootstrap constants in `native/abi.json` with an explicit distinction between representation bounds, effective policy limits and dynamically available resources; expose runtime queries for these and for actual/peak usage, reservations, commitment, resident/pinned backing, pressure, reserves and failure reasons. Preserve `QUOTA` versus `NO_MEMORY`, including the exhausted resource and effective limit in diagnostics. Preserve configured lower quotas and explicit handle inheritance. Existing service manifests must migrate deterministically or fail with a clear version diagnostic; no silent reinterpretation of guaranteed bytes as a maximum.
+
+**Validation and acceptance:** Deliver maintained `just verify-resources` and focused memory/capacity/pressure recipes, with README command-table entries in the implementation commits. Rebuild the current candidate, identify revision/image/ABI and configuration, and save review evidence under `qualification/m05.5/`. Missing required accelerator or host capacity is a failed/unavailable gate, never a passing skip; required larger runs may execute on a separately identified capable host.
+
+1. Boot actual guests with 512 MiB, 2 GiB and 8 GiB RAM on one and eight CPUs. Report usable memory, exclusions, metadata, reserves and effective limits. Prove pool capacity follows RAM rather than CPU count, and test firmware-map holes and backing above 4 GiB. Rerun small-memory boot to catch eager maximum-capacity allocation.
+2. On an 8 GiB guest, one ordinary process must commit, write and verify at least 4 GiB of private anonymous data through native APIs. A separate run must commit and populate at least 80% of the initially reported application backing headroom, accounting for the operation's measured metadata; report any shortfall and fail unexplained early exhaustion. Verify data after scheduling/mapping churn, then decommit/reallocate and reclaim. Reserving untouched virtual addresses alone is insufficient.
+3. Exercise multiple uncapped domains competing for backing, explicit smaller domain limits, inherited child charges, guaranteed-versus-speculative races, pinned/shared backing and retained resources after exit. An explicit commit fails normally when backing is exhausted; existing guaranteed pages remain usable. Init, diagnostics and orderly shutdown continue under pressure. Releasing memory makes it available to another domain without reboot.
+4. On the 8 GiB guest, demonstrate at least 1,024 simultaneous processes and 8,192 simultaneous threads in separate capacity runs, using explicitly raised domain policies where needed. Include a single domain above both former 4-process/8-thread limits, and more than 259 threads on a one-CPU guest. Live instances must execute and synchronize, not just occupy unpublished test slots.
+5. Demonstrate 65,536 usable handles in one process and 262,144 live global objects in separate runs, plus domains owning more than 24 objects and holding more than 128 handles. Verify high-index query/use/duplicate/transfer/close, cross-domain references, stale rejection after reuse, object memory accounting and complete retirement. Demonstrate 1 GiB shared backing, an 8 MiB reserved stack with permitted growth and guard fault, and independent TLS contents beyond the old 3,968-byte bound.
+6. Inject allocation failures at registry/table growth, VM metadata construction, commitment, publication and cleanup; race spawn/exit, close/transfer, cancellation, service restart and backing reuse on SMP. Verify no identity alias, lost guarantee, leaked charge, deadlock or unrelated-operation serialization. Bound worst-case scans and cleanup progress with evidence. Repeat high-water workloads and compare quiescent accounting; unexplained growth fails.
+7. Regress the complete inherited M05 service/init/launch/stream suite and M04.5 storage/concurrency/authority/durability gates. Run `just check` and `just build` with warnings denied. Independent review checks resource accounting and concurrency as well as the numerical capacity tests; passing a host-only model or constant/catalog check cannot establish acceptance.
+
+**Omissions:** Swap, transparent default overcommit, general fork, dynamic linking and a new global OOM victim policy remain outside this milestone. The 255-CPU architecture bound and per-operation inline-message, attachment, wait-set and argument/environment framing bounds may remain, provided they do not impose hidden total process/object/memory capacity limits. Retain explicit backpressure. No authentication or hardware-installation acceptance is claimed by M05.5.
+
+**Done:** Independent review and founder/delegated-maintainer acceptance confirm the above capacity, pressure, cleanup and regression gates on identified images. Ordinary applications can use available machine backing without the bootstrap memory ceiling; explicit policies and protected service guarantees still work. Every remaining representation or policy ceiling is documented and queryable. M05.5 stays incomplete if only constants are increased, large capacity is simulated, or any required gate is deferred. Tag only the accepted integrated checkpoint using the established project convention; this planning change creates no milestone-completion tag.
+
+### M06 — Authenticated users and local application continuity
+
+**Purpose/outcome:** Multiple persistent users authenticate through trusted textual test/control paths; locally authorized applications acquire only their own state and scoped credentials.
+
+**Contracts:** [Identity/security](design/identity-security.md), [launch](design/services-launch.md), [IPC](design/ipc.md), P014/P015/D004, R002; M00 security/profile qualification. **Prerequisite:** M05.5.
+
+**Required:** Secure RNG readiness, reviewed crypto dependencies/format, bounded password verification, coherent identity/tag/verifier/key-wrap transactions and audit admission. Disabled Administrator, explicit elevation/admin-terminal scope, target-password runas, one-session admission, lock/logout and textual-session-capable interface. Protected application registry, nonrecycled principals, immutable closure binding, init-retained admission records and atomic kernel tokens; current-policy broker checks, per-user consent ceilings and controlled update/rebuild/reinstall/delegate/retire. Session-only and optional persistent encrypted credentials; lock/restart clears vault keys. Protected textual prompts support test admission without a graphical dependency.
+
+**Native command programs (founder amendment, 2026-11-03):** Ship `bc` and `pingsay` as separate static native userspace executables at `/system/bin/bc` and `/system/bin/pingsay`, callable by those paths and by their bare command names from the authenticated shell. Both run in ordinary supervised application jobs with the authenticated user's authority, explicit streams and accounted resource limits. They are not shell builtins or privileged services and require neither dynamic linking nor a local compiler.
+
+- `bc`: Port an existing arbitrary-precision implementation, qualifying its exact source revision/hash, licenses, enabled features, local patches and runtime dependencies before incorporation. Gavin Howard's implementation is a candidate, not an admitted dependency. Support interactive and batch evaluation, scale, variables/functions and the `-l` math library, standard input/output/error, pipelines, input redirection, EOF, `quit` and foreground interruption. Audit the required C runtime closure and provide real native adapters using the accepted reusable-libc direction; no fake-success POSIX stubs. History editing, localization and `dc` may be omitted. Any runtime support brought forward from M10 remains explicitly bounded and does not claim completion of the dynamic runtime or SDK.
+- `pingsay`: Provide an original ASCII penguin with a wrapped speech bubble, accepting literal text arguments or standard input so `echo hello | pingsay` works. Specify and document bounded input/output and wrapping behavior, including overflow and non-ASCII input handling; handle EOF, broken output streams and foreground interruption. No third-party runtime is required.
+
+Include both programs in the current M06 image and its reproducible build/source inventory. Maintain their build/validation recipes and README command-table entries in the implementation commits, with revision/image-bound evidence under `qualification/m06/`.
+
+**Omissions:** Trusted GUI affordances and full graphical handoff wait for M09/M11; remote login listener, MFA, FDE/Secure Boot, escrow and hardware unlock remain deferred. This milestone does not invent final physical KDF performance results.
+
+**Invariants:** Provenance never gates execution; inherited authority requires local authenticated continuity. No caller password/identity union for runas, service login, existing-process impersonation or Administrator vault bypass. Ambiguous security persistence gates new acquisitions without revoking stable grants.
+
+**Validation:** Automate all AR-02 traces, identity deletion/reuse, concurrent policy/open, token consumption/retirement races, password-change crash cuts and vault corruption/reset cases. Manually authenticate, elevate, run as another user, authorize a development continuity scope and inspect bounded audit/status. **Negative:** copied manifest, two scripts sharing Lua identity fixtures, forged broker metadata, reused ticket, wrong target password, disabled accounts, missing entropy, audit/KDF exhaustion, launcher/broker death and enlarged update profile.
+
+For `bc`, compare arithmetic, scale, variables/functions and `-l` results against a qualified host reference; exercise interactive and redirected input, `echo '2+2' | bc`, malformed input and allocation exhaustion. For `pingsay`, verify argument and piped input, wrapping, empty/oversized/non-ASCII input and deterministic output. For both, prove separate native process launch from the authenticated shell by name and path, EOF/interruption/broken-stream handling, ordinary-user permission boundaries, bounded failure and repeated launch/exit/logout cleanup without unexplained retained resources. Host-only calculator tests do not establish native-port acceptance.
+
+**Done:** Enforced user and same-user application separation survives restart and authorized continuity; all provenance classes can execute under ordinary local checks; secrets and reservations clean up as specified. Both `bc` and `pingsay` ship and pass the native authenticated-shell, functionality and cleanup gates above. **Risks:** R03, R07, R08; detailed implementation remains blocked until required crypto/source gates close.
+
+### M07 — ThinkPad USB storage, textual interchange and result export
+
+**Purpose/outcome:** Full supported USB storage is usable on the ThinkPad before NVMe installation: users read/write FAT32, copy files, flush, eject safely and export diagnostics through textual commands. This means the accepted xHCI/Bulk-Only/FAT32 scope, not every USB device class or filesystem.
+
+**Contracts:** [External storage](design/external-storage.md), [platform](design/platform-devices.md), [identity](design/identity-security.md), [selftests](design/selftests.md), P019/D010/F008. **Prerequisites:** M06 and H01; qualified FAT/name profile, dependency/source and physical USB device contracts.
+
+**Required:** Implement xHCI Bulk-Only mass storage with read/write and actual flush propagation, validated GPT/basic MBR/unpartitioned FAT32, mount incarnations/capabilities, bounded DMA lifecycle and cleanup. Read the boot USB through Pingu runtime drivers after ExitBootServices. Provide protected local keyboard/text-console login and command output on the ThinkPad framebuffer, bringing forward the necessary input/display subset of M09 without a compositor or serial dependency. Qualify physical entropy and bounded password verification before local authentication; keep provisioned identities, credentials and persistent local results on protected native storage on the boot medium, not FAT32. Use static native programs and M06 authority for mount/unmount, directory listing, file read/write/copy, sync, safe eject and explicit force-detach. Expose busy consumers and failure/uncertainty honestly. Enforce foreign synthetic 0777, sandbox grants, native destination templates, unsupported privacy requests and P007 refusal before effects. Provide persistent local result collection and export to a separate writable USB volume; keep the installation payload protected/read-only while in use. Qualify the actual ThinkPad host controller and supported media, including write/flush persistence, removal and reset behavior. Preserve the exFAT extension boundary without implementing exFAT.
+
+**Omissions:** Graphical drive presentation, picker integration, editor external-save/export and safe-eject UI belong to M11. NVMe installation belongs to M08. exFAT/UAS/NTFS/extended MBR, native P007 guarantees on FAT and persisted private permissions remain excluded. No M10 dynamic SDK dependency is introduced.
+
+**Invariants:** USB is not the filesystem security/durability classifier. No autorun, ordinary-user raw-device default grant, repaired-on-mount corruption, native-to-foreign fallback or firmware I/O after handoff. Safe eject requires successful draining, filesystem/device flush and unmount; force/surprise removal never implies durability. The shared source-access and general-interchange implementation is reused by bitblast and later GUI consumers.
+
+**Validation:** Automate attach/read/write/copy/sync/eject and forced/surprise removal, FAT limits/name collisions, malformed chains/partitions, resource pressure, stale handles and DMA/reset/late-completion failures. Test all-identity foreign permissions with sandbox restrictions, privacy-required temporary creation rejection, native import templates, P007 refusal and collector completeness. On the actual ThinkPad, boot USB, authenticate locally, read that medium after handoff, exchange files through a writable USB device, flush/eject, reconnect and verify bytes on Pingu and another system; export revision/image-bound results. Exercise full-media, busy-eject, flush failure and removal reporting. QEMU-only evidence cannot complete this milestone.
+
+**Done:** The supported USB storage/textual workflow, local console and physical persistence/containment contracts pass with accepted ThinkPad evidence. Missing hardware or unsupported mandatory transport operations leave M07 incomplete. **Risks:** R02/R05/R07/R10; USB write support and physical qualification are intentionally brought ahead of installation rather than deferred to H02.
+
+### M08 — ThinkPad USB-to-NVMe installation and textual use
+
+**Purpose/outcome:** Boot Pingu from USB, use Pingu itself to install its prepared OS image onto the ThinkPad NVMe, remove the USB, and use the current authenticated system, including M07 USB tools, entirely from NVMe. This is a required experimental hardware checkpoint, not full release installation.
+
+**Contracts:** [Platform](design/platform-devices.md), [external storage](design/external-storage.md), [installation](design/installation.md), [boot layout/recovery](design/boot-recovery.md), [identity/security](design/identity-security.md), P006/P014/P018 and E001/E007/E015/E017. **Prerequisite:** M07, including M06 and H01 inventory/physical boot; qualify new dependencies and the actual controller before incorporation. No dependency on M09, M10, M16 or M17.
+
+**Required:** Reuse M07's qualified USB storage and source filesystem with a read-only installation payload; add the inventory-confirmed ThinkPad NVMe block driver with read/write/flush, interrupts, bounded DMA ownership and failure handling. Pingu must read its OS image from USB after ExitBootServices; firmware-loaded bootstrap bytes alone do not satisfy this. Deliver host tooling that places a separate immutable complete target-disk image and its length/hash/build manifest on the bootable USB. The target image contains the matching EFI loader/fallback path, capsules/recovery, native system root and initialized M06 data layout. It is not a raw clone of the running USB disk or its changing identity store. Define a source-file/extent layout that fits the selected filesystem's limits and a supported target capacity/logical-sector profile; validate primary/backup GPT placement for that profile and reject mismatches before writing.
+
+Reuse M07’s protected local keyboard/text console for login, prompts and program output; physical serial is not assumed. Expose `bitblast` as an explicitly authorized privileged command through M06's local elevation path. Display source image identity and target NVMe stable identity/capacity, require explicit whole-disk destructive confirmation, and hold exclusive target write authority. Reject the boot/source disk, source aliases, mounted/in-use targets, insufficient or incompatible capacity/sector geometry, malformed layouts and corrupt/truncated images. Validate the immutable source before destructive writes, bound streaming memory use, propagate read/write/flush failures, and flush then reread/verify the installed image and layout before reporting copy completion. Source removal or interruption leaves an explicitly incomplete/unknown installation requiring a new confirmed operation; there is no rollback promise for the overwritten disk.
+
+The installed system mounts its own matching NVMe root/data, obtains fresh physical entropy, and supports a named user's authenticated login, shell/tool execution, create/read/save and reboot persistence through the M06 interfaces. Define protected experimental account provisioning without shipped default passwords, plaintext credential artifacts, cloned live vaults or reliance on a functioning target OS. Keep Administrator disabled. Document the selected experimental boot mode and repeat-boot procedure, including trial exhaustion and explicit engineering selection where needed: repeated use must not require reflashing, resetting counters automatically or manufacturing known-good health before M16. Provide current build/media-preparation, emulated transfer checks and physical validation recipes in `Justfile` and the README command table when implemented; unavailable hardware fails physical validation.
+
+**Omissions:** General USB/FAT32 write/interchange and textual safe eject already exist at M07; picker integration and safe-eject UI remain M11; full graphical session remains M09; configurable release installation, offline updates and full tools/games remain M17. This checkpoint does not preserve another OS or existing target data, implement online resizing, or satisfy the M16 graphical health predicate. Copy verification is not boot-health confirmation.
+
+**Invariants:** No firmware device I/O after handoff, ordinary-user raw disk authority, default target by enumeration, live-source cloning, fabricated flush success or automatic retry of a destructive/ambiguous operation. Boot/root/data identity must resolve to NVMe even when the USB is present; removing USB must not break the installed system. Existing layout, ACL, authentication and DMA contracts remain enforced.
+
+**Validation:** Automate USB-source-to-NVMe transfer on declared disposable emulated devices, source hash and geometry checks, wrong/in-use target refusal, unauthenticated access denial, source removal, write/flush/readback failures and interrupted-copy reporting. Exercise driver timeout/reset/late-completion containment and resource accounting. On the actual ThinkPad, boot USB, authenticate, select/confirm a sacrificial NVMe, run `bitblast`, verify completion, power off, physically remove USB, and cold-boot from NVMe. Authenticate, run a named minimal native tool, create/save a file, reboot again and verify the file and account remain usable. Capture source/target identities, revision/image hash, runtime device/root evidence and visible results without requiring serial; retain review evidence under `qualification/`. Emulation alone cannot pass this gate.
+
+**Done:** The physical USB → Pingu `bitblast` → USB-removed NVMe boot → login/tool/save/reboot workflow passes with qualified drivers and accepted evidence. Missing hardware, runtime source access, target driver, local interaction or independent NVMe operation leaves M08 incomplete. **Risks:** R02/R05/R07/R08/R10; physical entropy, firmware boot selection, source-image geometry, destructive target selection and persistence must be evidenced here rather than deferred to H02.
+
+### M09 — Recoverable graphical login and desktop session
+
+**Purpose/outcome:** The real shell/compositor is ready before login, then hands the seat exclusively to an authenticated desktop; healthy applications survive graphical-service restart.
+
+**Contracts:** [Desktop](design/desktop.md), [desktop protocol](design/desktop-protocol.md), [final review P020](design/final-review.md), P010/P014/R004. **Prerequisite:** M08, including M06 authentication and M07 local input/display foundations.
+
+**Required:** xHCI USB keyboard/mouse, framebuffer ownership, input epochs/reset, secure attention, bounded software composition and shared-buffer snapshots. Toolkit widgets, text/font pipeline and reconnect state; traditional shell/task/menu/focus. Real restricted non-login mode, private frame/event/input/auth readiness, staged exclusive seat handoff, login/unlock/logout, trusted elevation/account/GUI-runas affordances and authoritative lock state. English/Latin UTF-8 editing primitives, lossless other valid UTF-8, US/data-driven layouts, dead-key/compose, keyboard navigation, focus, text scaling/high contrast and internal accessibility metadata.
+
+**Omissions:** Reuse M07’s local input/display drivers and M08’s bitblast path. QEMU preparation may proceed independently, but completion requires the current-image ThinkPad installation gate. Full terminal/editor/file manager wait for M11; final A/B promotion waits for M16. Comprehensive IME, translations, screen-reader service and GPU acceleration remain deferred.
+
+**Invariants:** No pre-login home/vault credentials or implicit user session. Password values are excluded from widget metadata. One seat owner, fresh instances/grants on handoff, no stop-on-compositor-loss dependency for healthy apps, no stale consent/input replay.
+
+**Validation:** Automate buffer/bounds/quota/epoch tests and all AR-04 readiness/handoff traces, with timer observations supplied to a test health observer but no premature boot confirmation. Manually navigate login/settings by keyboard, use compose/high contrast/scaling, lock and restart compositor with a stateful sample window. **Negative:** hostile dimensions, stalled clients, forged gesture/role/readiness, overflowed input, wrong passwords, auth restart, partial user startup and repeated compositor failure.
+
+**ThinkPad installation acceptance:** Apply the M09–M17 current-image gate using **this milestone’s M09 candidate**, including its new functionality, integrated prerequisites and previously completed milestone capabilities. Run Pingu `bitblast` from the current USB environment onto the selected sacrificial ThinkPad NVMe, verify writes, remove USB and boot independently. Log in and demonstrate graphical login/unlock/logout, keyboard/mouse interaction and stateful-window recovery after compositor restart; rerun tool/save/reboot persistence and record matching revision/image evidence. An older installed image or QEMU-only pass does not complete M09.
+
+**Done:** This milestone’s current-image ThinkPad bitblast/install/boot acceptance passes. Real pre-login shell readiness and authenticated exclusive handoff work; toolkit reconnect preserves healthy state and lock privacy; input/display failures are bounded and visible. **Risks:** R05, R06, R09; graphical reservations and physical framebuffer/input are unproven until tested.
+
+### M10 — Dynamic runtime, compatibility and native SDK
+
+**Purpose/outcome:** Real cross-built C/C++/Rust native programs exercise one documented ABI; an executable calls a startup shared library with eager resolution.
+
+**Contracts:** [SDK](design/native-sdk.md), [loader profile](design/loader-profile.md), [interfaces](design/interface-contracts.md), [compatibility](design/compatibility.md), P011/P012/D003/D008/F005/F007. **Prerequisite:** M09 and configured toolchain audit/output gate; existing static native interfaces support the earlier milestones.
+
+**Required:** Userspace dynamic loader, explicit immutable dependency closure, allowed relocations, symbol lookup, RELRO, TLS/DTV, constructor/finalizer and unwind integration for the qualified runtime. Complete C headers/CRT/libraries, safe Rust wrappers and nonthrowing nodiscard C++ results; catalog generation and documentation. Implement the scoped libc/thread/memory/file/spawn/wait/stream/terminal compatibility surface needed by the selected tools, with unsupported features explicit. SDK carries target definitions, samples and debug/build identifiers.
+
+**Omissions:** Local compiler binaries, network compatibility until M12, runtime dlopen/dlclose, local Rust/std/Cargo and full POSIX. Static init/recovery remain functional.
+
+**Invariants:** No Linux syscall personality, unsupported relocations, ambient library search, exceptions/panics across public boundaries or fake-success fork/signal stubs. Future retained modules and expandable TLS are preserved. Only fully implemented catalogs are advertised; optional dispatch cannot eagerly import missing symbols.
+
+**Validation:** Automate real compiler-output tests for static/dynamic/TLS/weak symbols, threads and initialization cycles, C/Rust equivalent operations and exceptions-disabled C++ builds including ignored-result diagnostics. Manually debug a native crash from build ID/symbols and inspect SDK usage documentation. **Negative:** missing symbols/dependencies, incompatible majors, mutable closure, W+X/RELRO violation, malformed ELF, unsupported tags, allocation failure during loader/TLS setup and old-catalog optional calls.
+
+**ThinkPad installation acceptance:** Apply the M09–M17 current-image gate using **this milestone’s M10 candidate**, including its new functionality, integrated prerequisites and previously completed milestone capabilities. Run Pingu `bitblast` from the current USB environment onto the selected sacrificial ThinkPad NVMe, verify writes, remove USB and boot independently. Log in and demonstrate the current static/dynamic C/C++/Rust samples, eager shared-library startup, TLS and runtime failure diagnostics; rerun tool/save/reboot persistence and record matching revision/image evidence. An older installed image or QEMU-only pass does not complete M10.
+
+**Done:** This milestone’s current-image ThinkPad bitblast/install/boot acceptance passes. Actual supported emitted programs run, eager errors occur before application constructors/main, static recovery survives broken shared dependencies, and configured runtime coverage/limitations are documented. **Risks:** R04, R06; target compiler defaults and unwind/TLS behavior may exceed the accepted profile.
+
+### M11 — Graphical edit/save, terminal and USB integration
+
+**Purpose/outcome:** A user logs in, browses files, edits text, saves repeatedly and runs shell jobs while retaining unsaved work through compositor/broker failure.
+
+**Contracts:** [Desktop/protocol](design/desktop-protocol.md), [storage](design/storage.md), [compatibility](design/compatibility.md), [scripts](design/script-launch.md), P007/P010/P017/P020/R003. **Prerequisite:** M10, transitively M09 graphical session and M07 USB storage.
+
+**Required:** Native file manager, editor, terminal and complete documented spawn-shell grammar/utilities; real trusted picker with authenticated binding and scoped G delivery. Clipboard mediation, visible dirty/uncertain/conflict states, Save As and repeated successor handling. Keyboard operation and text preservation throughout shipped apps; terminal PTY/job presentation, GUI script launching, trusted runas/elevation parity. Integrate M07 USB storage with graphical drive discovery/mounting, scoped picker grants, editor external-save/export with explicit weaker guarantees, and safe-eject/busy/force-detach UI. Reuse and extend M07 persistent local selftest collection in reserved native state.
+
+**Omissions:** Network retrieval/local compiler and games wait for their milestones; foreign-media save/export is required here. No broad home grant merely to make an editor useful.
+
+**Invariants:** UI never converts unknown publication into success; picker restart cancels dialogs but does not destroy held G. Copy across mounts is not atomic rename. Shell syntax/argument handling cannot execute rejected parsed units or broaden authority.
+
+**Validation:** Automate open/edit/two-save/reboot, C/Rust GUI sample, terminal pipelines/redirection/jobs, same-user sandbox denial and core selftests. Manually use the desktop entirely by keyboard and inspect unsaved state after compositor/shell/picker death. On the ThinkPad, copy/import/export through FAT32 USB, exercise picker sandbox boundaries and weaker-save/error UI, eject and verify interchange on another system. **Negative:** external replacement/ABA during Save, disk full, reply loss, stalled terminal consumer, logout/spawn race, private-buffer/clipboard theft and invalid UTF-8 display handling.
+
+**ThinkPad installation acceptance:** Apply the M09–M17 current-image gate using **this milestone’s M11 candidate**, including its new functionality, integrated prerequisites and previously completed milestone capabilities. Run Pingu `bitblast` from the current USB environment onto the selected sacrificial ThinkPad NVMe, verify writes, remove USB and boot independently. Log in and demonstrate file-manager browsing, editor repeated Save, terminal jobs, USB picker/export and safe eject; rerun tool/save/reboot persistence and record matching revision/image evidence. An older installed image or QEMU-only pass does not complete M11.
+
+**Done:** This milestone’s current-image ThinkPad bitblast/install/boot acceptance passes. Useful local graphical workflow runs through production interfaces, with enforced consent, persistent results and reconnection; no privileged demo shortcuts. **Risks:** R03, R06, R09; UI can conceal uncertainty despite correct storage internals.
+
+### M12 — Dual-stack networking and authenticated source transport
+
+**Purpose/outcome:** An authorized client retrieves data securely on IPv4-only, dual-stack and IPv6-only wired networks while sandboxed peers are denied.
+
+**Contracts:** [Networking](design/networking.md), [identity/security](design/identity-security.md), P013/P021/F006. **Prerequisites:** M10, M06, M08; source/network/security gates in M00.
+
+**Required:** Qualify the inventory-backed ThinkPad wired adapter and its containment/entropy prerequisites here so the installed networking workflow works on hardware; H02 later adds combined power/resource qualification. Implement the VirtIO NIC and bounded protocol engine, Ethernet/ARP/IPv4/IPv6/ND/ICMP, TCP/UDP, numeric endpoint authority, network-manager/resolver services and JSONC settings. DHCPv4/manual, IPv6 SLAAC/manual and stateful/stateless DHCPv6 with DUID/IAID, DAD/routes/expiry/restart semantics. DNS UDP/TCP, TTL/cancel and family fallback; TLS 1.2/1.3 qualified profile, trust snapshot/distrust rules, clock correction and scoped credential integration. Network counters and no-secret diagnostics.
+
+**Omissions:** Full source-client command suite waits for M13; Wi-Fi, 802.1X, routing, VPN, encrypted DNS, live OCSP/CRL/CT and automatic authenticated time synchronization are outside initial scope.
+
+**Invariants:** No default remote listener, DNS-derived authorization, insecure HTTP/certificate fallback or fresh-revocation claim. DHCPv6 does not supply a default router. Leases expire in the kernel even if the manager dies; socket grants and device instances do not retarget.
+
+**Validation:** Automated controlled-server IPv4/IPv6/SLAAC/stateful/stateless/manual matrices, TLS positive/negative corpus, DNS TCP fallback, manager/resolver restart, pressure and AR-01 NIC cleanup. Manually configure networking and correct an invalid clock through trusted settings. **Negative:** bad certificates/name/time/entropy, redirect credential leakage, spoofed/late DHCP replies, malformed packets, fragments/backlog floods, server/cable loss, duplicate address, forbidden listening/raw access and cancel/close/removal races.
+
+**ThinkPad installation acceptance:** Apply the M09–M17 current-image gate using **this milestone’s M12 candidate**, including its new functionality, integrated prerequisites and previously completed milestone capabilities. Run Pingu `bitblast` from the current USB environment onto the selected sacrificial ThinkPad NVMe, verify writes, remove USB and boot independently. Log in and demonstrate the supported wired IPv4/IPv6 configuration and authenticated retrieval paths with actual ThinkPad networking; rerun tool/save/reboot persistence and record matching revision/image evidence. An older installed image or QEMU-only pass does not complete M12.
+
+**Done:** This milestone’s current-image ThinkPad bitblast/install/boot acceptance passes. Required network configurations retrieve authenticated content, fail securely/distinctly and preserve bounded service/kernel capacity; no required family/profile is skipped. **Risks:** R02, R06, R08; stateful DHCPv6 is real additional client work.
+
+### M13 — Integrated local development workstation
+
+**Purpose/outcome:** Retrieve, edit, compile/interpret, execute and persist a native graphical project entirely on Pingu after retrieval.
+
+**Contracts:** [Development tools](design/development-tools.md), [compatibility](design/compatibility.md), [permission mapping](design/permission-compatibility.md), P011/P012/P017/F003/F004. **Prerequisites:** M11, M12.
+
+**Required:** Local Clang/LLD with qualified C/C++ runtimes, Ninja native backend, Lua including shared script transport, and scoped libgit2 client with HTTPS clone/fetch/checkout/status/diff/staging/local commits. Supported project recipes, linker/Git owner-execute adapters and broad explicitly authorized development profile. Compile shared library and GUI executable locally; representative C++ and Lua workflows; incremental/parallel builds; C/Rust/C++ SDK docs and samples. Record CPython-first, smaller-subset-if-costly, omit-if-both-costly evaluation; retain DOSBox's optional assessment without adding SDL/audio/JIT dependencies to release.
+
+**Omissions:** Rebuilding the OS/compiler locally, local Rust/Cargo, general Bash/Autoconf/Git CLI and optional Python/DOSBox shipment. Backend is already native; M14 hardening/recovery continuity and the remaining release gates may still be unfinished, so label the image experimental.
+
+**Invariants:** No hidden host-built example objects after retrieval, hidden fork fallback, downloaded hook/filter/credential-helper execution or automatic build after clone. Broad development authority is shown honestly; ordinary app identity cannot claim it. All launch frontends share script capture semantics.
+
+**Validation:** Automate the complete development-tools acceptance scenario through reboot, native shared-library execution, parallel rebuild/cancel, Lua file/pipe/script frontend parity and permission round trips. Measure input/frame latency and combined resource high-water marks; manually edit/build/interact, make a local commit and verify reboot persistence. **Negative:** bad repository/path traversal, unavailable optional repository features, compiler OOM/speculative fault, unsupported shell unit, missing symbol/library, denied execute template, TLS failure and script substitution/removal.
+
+**ThinkPad installation acceptance:** Apply the M09–M17 current-image gate using **this milestone’s M13 candidate**, including its new functionality, integrated prerequisites and previously completed milestone capabilities. Run Pingu `bitblast` from the current USB environment onto the selected sacrificial ThinkPad NVMe, verify writes, remove USB and boot independently. Log in and demonstrate source retrieval, editing, local C/C++/Lua builds and native program execution using the installed tools; rerun tool/save/reboot persistence and record matching revision/image evidence. An older installed image or QEMU-only pass does not complete M13.
+
+**Done:** This milestone’s current-image ThinkPad bitblast/install/boot acceptance passes. Full required QEMU and ThinkPad development workflow passes without external execution after retrieval; representative supported runtime behavior is documented; resource measurements feed release criteria. Optional-language assessment has a disposition but no inferred shipping obligation. **Risks:** R04, R06, R08, R11; successful compilation alone does not prove usable latency or bounded cleanup.
+
+### M14 — Native Rust ext4 hardening and recovery continuity
+
+**Purpose/outcome:** Harden the native engine already used by M04 and prove existing native volumes/interrupted journals and known-good rollback remain usable without reformatting. This replaces the former C-to-Rust replacement task under [M00 option B](qualification/m00/option-b-decision.md).
+
+**Contracts:** [Filesystem profile](design/filesystem-profile.md), [storage](design/storage.md), P016/P007/P018. **Prerequisites:** M04 and its immutable fixture/format corpus, plus M08 for installed hardware validation.
+
+**Required:** Harden native allocation/inode/directory/journal/checkpoint/replay/orphan/cache integration and the independent Rust extent/xattr modules. Preserve VFS, security metadata, G linearization and the admitted on-disk profile. Qualify clean volumes and interrupted transactions across supported native revisions, including known-good rollback readers/replayers. Complete and qualify native static recovery/formatter/validator tools. Verify kernel and recovery dependency closures contain no lwext4 runtime. Core writable transactions, persistence and orphan recovery remain M04 prerequisites, not M14 omissions.
+
+**Omissions:** Live engine switching, new ext4 features, general salvage and format redesign. No omission of a previously advertised file/security/durability behavior. No requirement to produce fixtures from an unimplemented transitional engine.
+
+**Invariants:** No forced reformat, parallel writer or incompatible journal shortcut. Native revision change is not an identity/ACL migration. Known-good compatibility covers newly written native state; incompatible changes require separate migration review.
+
+**Validation:** Rerun the M04 corpus across supported native revisions and writer/replay/rollback directions, compare independent inspection, fuzz malformed metadata and stress mmap/truncate/full-disk/writeback. Rerun all completed consumer integration gates on the hardened native storage. Manually recover/export an interrupted M04 volume and inspect kernel/recovery dependency manifests. **Negative:** journal wrap/torn commit, orphan leakage, unknown features, security corruption, older-native rollback incompatibility and accidental C-engine linkage.
+
+**ThinkPad installation acceptance:** Apply the M09–M17 current-image gate using **this milestone’s M14 candidate**, including its new functionality, integrated prerequisites and previously completed milestone capabilities. Run Pingu `bitblast` from the current USB environment onto the selected sacrificial ThinkPad NVMe, verify writes, remove USB and boot independently. Log in and demonstrate the hardened native engine, recovery/inspection tools and retained-volume continuity tests on separate non-destructively retained fixtures; rerun tool/save/reboot persistence and record matching revision/image evidence. An older installed image or QEMU-only pass does not complete M14.
+
+**Done:** This milestone’s current-image ThinkPad bitblast/install/boot acceptance passes. Accepted VFS/P007/ACL behavior and supported-native-revision volume/journal continuity have independent evidence; native recovery/formatter/validator tools work, and no lwext4 appears in kernel/recovery runtime closure. **Risks:** R01, R06; native persistence bugs and revision/rollback compatibility gaps dominate.
+
+### M15 — Mines and Fifteen
+
+**Purpose/outcome:** Both selected games are usable sandboxed native applications included in the complete image; this is the founder-required separate games milestone.
+
+**Contracts:** [Desktop games](design/desktop.md), [P020](design/final-review.md), F009. **Prerequisite:** M11.
+
+**Required:** Mines with first-reveal safety and Fifteen with legal-move solvable scrambling; help/new/restart/win/loss, keyboard/mouse, focus/scaling/high contrast and symbols beyond color. Application-owned board state survives toolkit reconnect. JSONC preferences, private per-user state if saved, qualified assets and launcher manifests.
+
+**Omissions:** Networking/audio/emulation; optional saved games/scores may be omitted, but implemented saves must obey P007.
+
+**Invariants:** No raw devices, elevation or unrelated file/network grants. App crash cannot kill desktop/other game; generation binaries and mutable state stay separate.
+
+**Validation:** Automated deterministic rule/terminal-state/scramble checks, sandbox denial, reconnection without duplicated moves and image inclusion; manually play both with keyboard and mouse, focus/high contrast/scaling. **Negative:** invalid moves, corrupt preferences, exhausted buffers, one game crash and failed optional save.
+
+**ThinkPad installation acceptance:** Apply the M09–M17 current-image gate using **this milestone’s M15 candidate**, including its new functionality, integrated prerequisites and previously completed milestone capabilities. Run Pingu `bitblast` from the current USB environment onto the selected sacrificial ThinkPad NVMe, verify writes, remove USB and boot independently. Log in and demonstrate both installed games, keyboard operation and application reconnect behavior; rerun tool/save/reboot persistence and record matching revision/image evidence. An older installed image or QEMU-only pass does not complete M15.
+
+**Done:** This milestone’s current-image ThinkPad bitblast/install/boot acceptance passes. Both games ship in the test image with legal playable behavior, accessibility and independent failure handling; M17 verifies installation/update inclusion. **Risks:** R09, R11; optional game features must not expand critical dependencies.
+
+### M16 — A/B recovery and login-independent health
+
+**Purpose/outcome:** A candidate generation either confirms against the real service graph or falls back after bounded attempts, preserving user data and account changes.
+
+**Contracts:** [Boot recovery](design/boot-recovery.md), [storage](design/storage.md), [desktop](design/desktop.md), P008/P018/R004. **Prerequisites:** M09, M14.
+
+**Required:** Full redundant record protocol, eligible inactive-slot staging/verify, two attempts decremented before handoff, exact attempt/sequence confirmation, explicit previous selection and independent native recovery capsule. Enforce schema/override compatibility. Health includes matching read-only root, recovered writable state/identity, required services, real compositor/shell/input and durable probe for 60 continuous seconds. No-login confirmation, handoff/restart resets and visible trial status are exercised end-to-end.
+
+**Omissions:** Complete release installer UI waits for M17; M08 supplies the earlier required experimental `bitblast` path; online downloader, signatures as universal execution permits, unattended distribution and automatic loader rollback are not required.
+
+**Invariants:** Routine update never writes ESP/recovery/GPT/data as a binary rollback substitute; no mixed generation, invented known-good, third retained slot or guessed corrupt record. No network/login prerequisite for health. Watchdog reset is not assumed on unqualified hardware.
+
+**Validation:** Automated every record/slot write and flush cut, trial exhaustion, stale health, no-login first-health fixture, password/config changes across rollback and native recovery with both slots invalid. Manually select known-good/recovery after a hung trial and observe trial/confirmed diagnostics. **Negative:** conflicting equal sequences/wrap, oversized capsule, mounted fallback, incompatible schema/override, full health-probe reserve, auth/compositor restart at interval boundary and ambiguous confirmation.
+
+**ThinkPad installation acceptance:** Apply the M09–M17 current-image gate using **this milestone’s M16 candidate**, including its new functionality, integrated prerequisites and previously completed milestone capabilities. Run Pingu `bitblast` from the current USB environment onto the selected sacrificial ThinkPad NVMe, verify writes, remove USB and boot independently. Demonstrate real graphical health confirmation before anyone logs in, then authenticate and exercise trial/fallback selection and independent recovery without rolling back documents or credentials; rerun tool/save/reboot persistence and record matching revision/image evidence. An older installed image or QEMU-only pass does not complete M16.
+
+**Done:** This milestone’s current-image ThinkPad bitblast/install/boot acceptance passes. Selection/confirmation and all AR-04 lifecycle traces pass on real disk boot; recovery remains independent and never rolls back documents/passwords. **Risks:** R01, R05, R09; control-record tests alone do not validate actual graphical health.
+
+### M17 — Complete USB installation and offline updates
+
+**Purpose/outcome:** Self-contained media installs an empty target or updates an existing installation without touching its data bytes.
+
+**Contracts:** [Installation](design/installation.md), [boot recovery](design/boot-recovery.md), [identity](design/identity-security.md), F002/F009. **Prerequisites:** M12, M13, M07, M15, M16.
+
+**Required:** Deliver full release installation beyond the M08 experimental image-transfer scope: UEFI-bootable USB image with its own post-handoff drivers, static recovery and installer UI dependencies, complete native-engine OS/tools/games. Trusted stable-disk selection, explicit destructive fresh-install confirmation, adjustable validated partition sizes, timezone and named accounts/passwords with Administrator disabled. Flush/verify initial provisioning before initial-install trial publication. Offline update writes only eligible inactive slot/control extents, checks schemas/overrides without modifying original data, and supports safe refusal or bounded external copy inspection for dirty state. Ship external recovery before any offline loader maintenance.
+
+**Omissions:** Package selection, optical boot, preserving another OS by repartitioning, resizing and unattended remote update are not required.
+
+**Invariants:** Fresh/update modes never silently substitute. Source medium stays read-only; no default target by enumeration, plaintext answer-file password, hidden replay/repair on data or known-good overwrite. Installer reports awaiting first-boot health until actual confirmation.
+
+**Validation:** Automated empty-disk install and boot with no login, partition bounds/account/timezone checks, populated offline update byte-for-byte data comparison and every write/flush interruption. Verify tools/games and rollback after password/config changes; manually use media on a sacrificial target and export recovery diagnostics. **Negative:** wrong/boot disk, mounted target, overlapping layout, missing entropy, too-small slots, corrupt records, source removal, pending trial, unreadable/dirty schema and incompatible candidate.
+
+**ThinkPad installation acceptance:** Apply the M09–M17 current-image gate using **this milestone’s M17 candidate**, including its new functionality, integrated prerequisites and previously completed milestone capabilities. Run Pingu `bitblast` from the current USB environment onto the selected sacrificial ThinkPad NVMe, verify writes, remove USB and boot independently. Log in and demonstrate the complete installed OS/tools/games, then the independent full installer and offline-update/rollback workflows on separate prepared test states; rerun tool/save/reboot persistence and record matching revision/image evidence. An older installed image or QEMU-only pass does not complete M17.
+
+**Done:** This milestone’s current-image ThinkPad bitblast/install/boot acceptance passes. Complete media installs, confirms, updates, rolls back and recovers with no false-success states; update proves unchanged data bytes, ESP, recovery and GPT. The current M17 physical installed workflow is required here and is repeated in M18. **Risks:** R05, R08, R09, R10; installer must be independent of a functioning target OS.
+
+### H02 — Physical workstation and device qualification
+
+**Purpose/outcome:** The designated machine runs the graphical/network/storage workflow with qualified drivers and practical power behavior.
+
+**Contracts:** [Platform](design/platform-devices.md), [network](design/networking.md), [external storage](design/external-storage.md), [selftests](design/selftests.md), D001/D002/P006. **Prerequisites:** M11, M12, M08; driver subwork begins as soon as its earlier generic interfaces exist.
+
+**Required:** Reuse and regress M07 USB/local-console, M08 NVMe and M09–M17 applicable installed-workflow qualification; implement only remaining inventory-backed physical class drivers; qualify disk flush, USB/Bulk-Only/input, framebuffer, designated wired adapter, entropy, SMP/interrupt/idle and orderly power-off. Expose battery percentage when available and absent/unknown/stale/AC states; operate on battery and without a battery using appropriate power. Run native API/desktop/save/network tests; persist and export local results without requiring serial. Measure combined reservations, latency, idle wakeups/power and KDF costs, setting evidence-based supported configurations and acceptance budgets before final qualification.
+
+**Omissions:** Broad hardware coverage, suspend/resume, Wi-Fi/audio/GPU/virtualization. Final complete installation, native-engine tools and all release applications are rerun together in M18 even if H02 finishes earlier.
+
+**Invariants:** Direct DMA requires actual bounded cessation proof; bounce still needs range-containment proof. No benchmark parity claim with Linux/Windows. Battery status validity and no-busy-polling remain observable requirements; future quiesce/restore affordances remain intact.
+
+**Validation:** Automated on-device selftests and workload/cleanup counters, controlled link/removal/failure tests with independent evidence sink; manual boot/input/render, cable loss, AC/battery transitions, status, shutdown and USB export. Review risky hardware fault injection boundaries before execution. **Negative:** missing/stale battery report, lost wakeups, failed reset/flush, removal/late interrupt, entropy not-ready, disk-full logs and workload pressure.
+
+**Done:** Required physical paths work within a documented bounded configuration; no unexplained leaks, unsupported mandatory devices or unqualified containment assumptions; performance/resource evidence has accepted criteria for M18. **Risks:** R02, R05, R06, R08, R10; unavailable hardware or evidence blocks release, not merely documentation.
+
+### M18 — Sustained system qualification and first release
+
+**Purpose/outcome:** Accept the first meaningful graphical developer-workstation release on QEMU and the designated physical machine.
+
+**Contracts:** All [accepted requirements](design/requirements.md), [integration verification](design/integration-verification.md), [selftests](design/selftests.md) and traceability below. **Prerequisites:** M13, M14, M15, M17, H02, transitively every required milestone; no open mandatory qualification gate.
+
+**Required:** Freeze the actual release candidate, supported platform/dependency/runtime profiles, ABI-major catalog and documentation. Repeat complete media install → no-login health → login → secure source retrieval → edit/local C/C++/Lua build → dynamic native GUI → repeated Save → local commit → reboot → update/rollback on both targets. Include games, runas/elevation/vault, user/app separation, accessibility, USB and power. Publish SDK, complete image/media/recovery, licenses/notices and reproducible build/evidence manifests. Retain documented optional/deferred dispositions.
+
+**Omissions:** Only accepted non-goals and explicitly optional unshipped ports, never missing release requirements. No transitional filesystem runtime, static-only SDK, QEMU-only acceptance or passing skips for required features.
+
+**Invariants:** Release claims match measured supported configurations and security limits. Unknown operation outcomes remain unknown; recoverable service failure preserves healthy state. Boot health is not the release verdict. Stable ABI obligations start here.
+
+**Validation:** Automated sustained concurrent build/edit/network/save workload, repeated service crash/reconnect, job start/stop and cleanup, low-memory/pin/handle/queue pressure, modeled persistence cuts and update/rollback security regression. Run all AR-01–AR-04 traces and integration-verification scenarios. Specify workload, cycles/duration, seeds and latency/resource pass thresholds from M13/H02 measurements before the final run; do not tune them afterward to excuse failures. Manual independent walkthrough covers installation/recovery, keyboard usability, battery/AC, secrets/consent, unsigned execution and hardware log export. **Negative:** hostile same-user apps/IPC/media/network, binding/launch races, lost receipts, init death, broken dependencies, exhausted trials and incomplete/forged test streams.
+
+**Done:** Every release traceability row has passing build-specific evidence and accepted review; sustained resource use has no unexplained growth and bounded declared quarantine; required security/durability/cleanup tests pass on applicable platforms; remaining limits are only accepted deferrals. Founder/delegated maintainer accepts the release and its revision before the authorized release tag is created on integrated trunk. **Risks:** R01–R12; a failed mandatory gate keeps this an experimental candidate regardless of prior tags.
+
+## Accepted-requirement traceability
+
+The requirements document has no stable paragraph IDs. T01–T36 are planning trace identifiers, not replacements for accepted D/P/F/R decisions. Each row names its authoritative source, implementation milestones and observable closure. M18 checks all required rows on the final candidate; rows explicitly marked deferred require preserved boundaries/disposition rather than runtime implementation.
+
+| Trace | Accepted requirement and source | Milestones | Observable acceptance/evidence |
+| --- | --- | --- | --- |
+| T01 | Complete graphical developer workstation on QEMU and ThinkPad; D001, requirements first release | M07, M08, M09–M17, H01, H02, M18 | Current-image bitblast/install/boot on ThinkPad at each M09–M17 milestone; install/retrieve/edit/build/run/save/reboot/update on both targets; no QEMU-only release |
+| T02 | x86-64 Intel/AMD, UEFI disk boot, Q35/KVM/fallback, serial testing; D002/D005 | M01, M02, M18, H01, H02 | M01 physical boot-image handoff, early H01 probes and feature-gated real disk boot; Intel/AMD feature-path coverage recorded, no assumed broad physical matrix |
+| T03 | Mac OS 8-like Pingu splash, restrained mascot elsewhere; vision | M01, M09, M18 | Manual splash/error presentation and product-surface review |
+| T04 | SMP, threads, VM/isolation, responsiveness, interrupts/async I/O/DMA; vision/P006/R001 | M02, M03, M12, M18, H02 | SMP pressure, shootdown and driver lifetime tests; late DMA cannot hit released caller memory |
+| T05 | Storage, battery/AC, battery percentage, idle efficiency and orderly shutdown; D002 | M03, M05, M08, M18, H01, H02 | Physical status validity, no sustained polling/lost wakeups, flush and power-off |
+| T06 | Rust modular monolithic kernel, exposed object model, portable boundaries; architecture/vision | M00–M03, M18 | Source/unsafe/FFI review, typed resource ownership; no universal internal hierarchy imposed |
+| T07 | Native API, source portability without Linux binary ABI; D003/P011 | M02, M05, M10, M13, M18 | SDK/docs and actual package adapters with explicit unsupported features |
+| T08 | Eager startup dynamic libraries, C/Rust bindings, nonthrowing nodiscard C++; P011/F007 | M10, M13, M18 | Real shared-library build/run, TLS/unwind/initialization, missing-symbol and exceptions-disabled tests |
+| T09 | Exact immutable interface/operation discovery; F005 | M02, M09, M10, M18 | Catalog/header parity, older-provider optional dispatch and renegotiation after restart |
+| T10 | Spawn-first, explicit inheritance, reusable shebang launch; P003/F004 | M02, M05, M10, M11, M13 | Shell/GUI/service/spawn/runas capture parity; immutable script and no fork fallback |
+| T11 | Owner/tag/world ACL tiers, stable grants, sandbox plus identity and broad approved development profile; P001/P002/D004 | M02, M04, M06, M11, M13, M18 | Tier/race matrix, delegation attenuation, subsequent-acquisition changes and sandbox denial |
+| T12 | Restricted POSIX permission projections/Git/linker mappings; P017 | M04, M10, M13 | Complex chmod unchanged rejection; template/umask and owner-execute round trips |
+| T13 | Guaranteed default, opt-in speculative faults, no service overcommit, resource-based capacity; P004/P005 | M02–M05.5, M13, H02, M18 | RAM-based allocation, scalable registries, faulting-process policy, retained-domain charges and combined workload reservations |
+| T14 | Kernel robust mutexes, semaphores and wait/IPC failure behavior; D006 | M02, M05, M10, M18 | Owner thread death/repair/poison, donation cleanup, cancel races, atomic handle transfer |
+| T15 | Multiple users, local password login/unlock, elevation/admin terminal, disabled Administrator and target-password runas/GUI; P014 | M06, M09, M11, M17, M18 | Fresh provisioning, wrong-target auth rejection, manual enablement and logout cleanup |
+| T16 | One interactive session, distinct runas identity, future textual remote path; P014 | M05, M06, M09, M18 | Admission/job tests and compositor-independent session API; no initial SSH listener required |
+| T17 | Session-only and optional persistent encrypted vault, reset cannot unlock old vault; P015 | M00, M06, M12, M17, M18 | Known-answer/negative crypto, crash-atomic verifier/wrap, lock/restart/reset tests |
+| T18 | Execution freedom independent of signatures; locally authorized application continuity; R002 | M06, M11, M13, M18 | Every provenance class runs; spoofing fails; update/rebuild/reinstall and revocation races preserve consent ceilings |
+| T19 | Human-editable manifests; shared JSONC everywhere Pingu-owned; D007/F001 | M00, M05–M18 | Parser/schema corpus and snapshot/activation parity for each owner; third-party formats allowed |
+| T20 | App-crash containment, init fatal boundary, bounded graphical restart preserving state; P009/P010 | M02, M05, M09, M11, M18 | Job/service fault injection, private readiness, healthy editor survives reconnect |
+| T21 | Buffered writes/explicit sync, native repeated scoped durable Save; P007/R003 | M04, M11, M14, M18 | Crash-cut old/new states, successor authority, conflict/ABA, lost replies and dirty UI |
+| T22 | Native Rust ext4 from the outset with independent modules and no forced reformat; amended P016 | M00, M03, M04, M14, M18 | Provenance, native engine-identified disk boot, native writable/recovery contracts at M04, supported-native-revision journals/ACLs/rollback and no lwext4 runtime |
+| T23 | Separate read-only generations/data, A/B records/trials/recovery and compatible rollback; P008/P018 | M01, M14, M16, M17, M18 | All selection/flush cuts, two attempts, independent recovery, no user/password rollback |
+| T24 | Real login-independent graphical health and exclusive seat transfer; R004 | M09, M16, M17, M18 | No-login 60-second confirmation; restart/handoff reset; no user credentials in pre-login graph |
+| T25 | Self-contained complete USB install/update, sizes/timezone/users/passwords, untouched data; F002 | M07, M08, M16, M17, M18 | Experimental USB-to-NVMe transfer/independent boot at M08; empty-target boot/install and byte-identical data on offline update, no package selection |
+| T26 | USB Bulk-Only FAT32 RW, foreign world permissions, honest weaker Save and extension boundary; D010/P019 | M00, M07, M08, M11, M18, H02 | Physical read/write/interchange/eject at M07, bitblast source reads at M08, desktop integration at M11; interchange/removal/privacy denial and P007 refusal; capability-based dispatch; exFAT next, deferred |
+| T27 | Traditional desktop, terminal/shell/file manager/editor, keyboard/mouse, brokered clipboard/input; vision/desktop | M05, M09, M11, M18 | Useful native UI, trusted consent and sandboxed applications; no raw framebuffer demo shortcut |
+| T28 | English/Latin UTF-8 edit, Unicode preservation/rendering, layouts/compose, focus/scaling/high contrast and widget metadata; P020 | M00, M09, M11, M15, M17, M18 | Manual keyboard workflow and automated byte preservation; password values excluded |
+| T29 | Dual-stack wired TCP/UDP/DNS, DHCPv4/manual, SLAAC/manual, stateful/stateless DHCPv6; P013/F006 | M00, M12, M18, H02 | IPv4-only/dual/IPv6-only matrices, RA route/DAD and independent expiry |
+| T30 | Authenticated HTTPS, sound entropy, clock/trust and scoped credentials; P021 | M00, M06, M12, M13, M18, H02 | Strict failures/redirect handling; clock correction; documented revocation freshness limit |
+| T31 | Local Clang/LLD C/C++ runtimes, Ninja, Lua, scoped source client and Rust cross-development; P012 | M00, M10, M13, M18 | Local GUI and shared-library build, C++/Lua, source local commit and persistent reboot; supported subset recorded |
+| T32 | Two complete-image games as separate planning item; F009 | M15, M17, M18 | Mines/Fifteen legal play, accessibility, reconnect, installed/update inclusion |
+| T33 | Native selftests and trustworthy serial/physical collection; F008 | M01, M02, M04, M07, M11, M18, H02 | Required coverage, private framing, timeout/incomplete failures, durable local/export path |
+| T34 | Apache-2.0 original code and qualified dependency distribution; D009 | M00, every import, M14, M18 | Immutable source/license/notices inventory, no prohibited linked filesystem code; libgit2 obligations distinct |
+| T35 | CPython → smaller subset → omit evaluation; DOSBox consideration optional; F003 | M00, M13 | Recorded dependency/cost/coverage disposition; no hidden Python/SDL/audio release dependency |
+| T36 | Preserve future paths without implementing deferred product scope; requirements/vision/D008 | M00, M02, M03, M06, M07, M10, M12, M18, H02 | Review portability, VM/DMA address separation, device quiesce/restore, Wi-Fi/audio class extension, runtime retained modules/TLS, future CPython/SSH/exFAT; retain deferrals below |
+
+Accepted deferrals remain: full self-hosting/local rustc/Cargo; general fork/full POSIX/Linux binary compatibility; runtime dlopen implementation (retain no-unload direction); swap; broad hardware; Wi-Fi/audio/native GPU; VM hosting/passthrough; suspend/resume; multiple simultaneous interactive sessions/remote listener; full IME/translations/screen reader; FDE/Secure Boot/hardware unlock/escrow; routing/VPN/VLAN/802.1X/captive-portal infrastructure; live revocation/CT and automatic authenticated time; exFAT/UAS; optical install/package selection; unattended updater/distribution infrastructure. Deferred functionality is not marked implemented by preserving its boundary.
+
+## Planning completion and handoff
+
+This roadmap has a path from the documented initial state through experimental integrated systems to the unchanged first release. [IMPLEMENTATION_RISKS.md](IMPLEMENTATION_RISKS.md) assigns all E001–E022 gates, experiments, decisions and reopening conditions. No implementation date, RAM minimum, latency threshold, arbitrary soak duration or dependency version is invented. M00 and later measurement gates must supply evidence before those commitments become acceptance inputs.
+
+Assignment 4 completion means these plans and traceability are reviewable and internally consistent. It does not mark M00 done, accept the complete design on the founder's behalf, authorize experiments, or certify any runtime behavior.

@@ -1,0 +1,6 @@
+{
+  "name": "Sunday Drive",
+  "executable": "/bin/sunday-drive",
+  "file_types": ["sunday"],
+  "mime_types": ["application/x-sunday-drive"]
+}

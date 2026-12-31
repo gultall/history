@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "tar",
+  "commands": [
+    {
+      "id": "tar",
+      "summary": "Create, list, and extract ustar archives",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "tar.md"
+        }
+      ]
+    }
+  ]
+}

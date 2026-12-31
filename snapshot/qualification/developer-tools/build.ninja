@@ -1,0 +1,26 @@
+rule yacc
+  command = byacc -d -b expr $in
+rule lexer
+  command = re2c -o $out $in
+rule flex
+  command = flex --header-file=flex-scan.h -o flex-scan.c $in
+rule lemon
+  command = lemon -q $in
+rule c
+  command = clang -c $in -o $out
+rule link
+  command = clang $in -o $out
+
+build expr.tab.c expr.tab.h: yacc expr.y
+build scan.c: lexer scan.re
+build flex-scan.c flex-scan.h: flex scan.l
+build unit.c unit.h: lemon unit.y
+build parser.o: c expr.tab.c || expr.tab.h
+build scan.o: c scan.c | expr.tab.h
+build flex-scan.o: c flex-scan.c | expr.tab.h
+build unit.o: c unit.c || unit.h
+build unit-main.o: c unit-main.c | unit.h
+build parser: link parser.o scan.o
+build flex-parser: link parser.o flex-scan.o
+build lemon-parser: link unit.o unit-main.o
+default parser flex-parser lemon-parser

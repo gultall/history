@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "default": "user-manager",
+  "commands": [
+    {
+      "id": "user-manager",
+      "kind": "program",
+      "summary": "Manage local accounts, passwords, and assigned tags",
+      "parser": "documentation-only",
+      "arguments": [],
+      "options": [],
+      "prose": [{"heading": "NOTES", "path": "user_manager.md"}]
+    }
+  ]
+}

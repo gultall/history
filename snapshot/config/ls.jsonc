@@ -1,0 +1,12 @@
+// ls applies this palette on consoles with ANSI support.
+{
+  "version": 1,
+  "color": true,
+  "colors": {
+    "file": "default",
+    "executable": "bright-green",
+    "directory": "bright-blue",
+    "device": "bright-yellow",
+    "symlink": "bright-cyan"
+  }
+}

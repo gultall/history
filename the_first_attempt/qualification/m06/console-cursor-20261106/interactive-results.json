@@ -1,0 +1,14 @@
+{
+  "result": "pass",
+  "scope": "automated actual interactive host PTY/native guest smoke; not human acceptance",
+  "cpus": 1,
+  "image_sha256": "893f87291868e5d348538909a0c71a37e5600bd830f691b6d0142d7a212a67a7",
+  "commands": [
+    "echo console-line-one",
+    "echo console-line-two",
+    "logout"
+  ],
+  "margin_configurations": 1,
+  "line_endings": "CRLF observed for both native command outputs",
+  "password_echo": false
+}

@@ -1,0 +1,1 @@
+Set the signed-in user's key repeat delay and interval. Test the pending settings by typing in the test field. Inherit removes a personal override when applied. Apply saves and stays open, OK saves and closes, and Cancel closes without saving pending changes.

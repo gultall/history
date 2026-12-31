@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "micropython",
+  "commands": [
+    {
+      "id": "micropython",
+      "summary": "Run Python scripts with MicroPython",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "micropython.md"
+        }
+      ]
+    }
+  ]
+}

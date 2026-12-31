@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "default": "clipboard-preferences",
+  "commands": [
+    {
+      "id": "clipboard-preferences",
+      "summary": "Set how many clipboard history entries to retain",
+      "kind": "program",
+      "parser": "documentation-only",
+      "aliases": [],
+      "arguments": [],
+      "options": [],
+      "constraints": [],
+      "subcommands": [],
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "clipboard_prefs.md"
+        }
+      ],
+      "policy": {
+        "option_mode": "leading",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": false
+      }
+    }
+  ]
+}

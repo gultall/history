@@ -1,0 +1,8 @@
+{
+  "name": "Amber Demo",
+  "executable": "/bin/surfacedemo",
+  "arguments": [
+    "amber"
+  ],
+  "icon": "/usr/images/launcher/amber-demo.png"
+}

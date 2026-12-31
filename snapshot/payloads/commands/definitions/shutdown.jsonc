@@ -1,0 +1,35 @@
+// Gultall command definition, version 1.
+{
+  "version": 1,
+  "default": "shutdown",
+  "commands": [
+    {
+      "id": "shutdown",
+      "summary": "Shut down the local workstation",
+      "kind": "program",
+      "parser": "generated",
+      "aliases": [],
+      "arguments": [],
+      "options": [
+        {
+          "id": "force",
+          "long": "force",
+          "summary": "Continue after storage I/O failure, risking loss of recent writes",
+          "type": "flag",
+          "default": false
+        }
+      ],
+      "constraints": [],
+      "subcommands": [],
+      "prose": [
+        {"heading": "AUTHORIZATION", "path": "shutdown.md"}
+      ],
+      "policy": {
+        "option_mode": "leading",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": false
+      }
+    }
+  ]
+}

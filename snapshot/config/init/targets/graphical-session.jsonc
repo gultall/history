@@ -1,0 +1,6 @@
+{
+  "version": 2,
+  "scope": "login",
+  "members": ["runasd", "desktop", "desktop-shell", "login-actions", "mountd"],
+  "ready_after": [{ "service": "desktop", "ready": "public-desktop" }]
+}

@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "default": "du",
+  "commands": [
+    {
+      "id": "du",
+      "summary": "Report allocated bytes by directory",
+      "parser": "generated",
+      "policy": {
+        "option_mode": "intermixed",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": false
+      },
+      "arguments": [
+        {
+          "id": "path",
+          "metavar": "PATH",
+          "summary": "Path to inspect",
+          "type": "string",
+          "min": 0,
+          "max": null
+        }
+      ],
+      "options": [
+        {
+          "id": "human",
+          "short": "h",
+          "summary": "Show sizes in binary units such as KiB and MiB",
+          "type": "flag",
+          "default": false
+        }
+      ],
+      "kind": "program",
+      "prose": [
+        {
+          "heading": "NOTES",
+          "path": "du.md"
+        }
+      ]
+    }
+  ]
+}

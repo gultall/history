@@ -1,0 +1,6 @@
+{
+  "name": "Sand & Sparks",
+  "executable": "/bin/sand-sparks",
+  "file_types": ["sparks"],
+  "mime_types": ["application/x-sand-sparks"]
+}

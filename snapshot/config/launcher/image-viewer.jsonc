@@ -1,0 +1,6 @@
+{
+  "name": "Image Viewer",
+  "executable": "/bin/image-viewer",
+  "file_types": ["jpg", "jpeg", "png", "bmp", "gif", "webp"],
+  "mime_types": ["image/jpeg", "image/png", "image/bmp", "image/gif", "image/webp"]
+}

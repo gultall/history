@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "default": "test",
+  "commands": [
+    {
+      "id": "test",
+      "summary": "Evaluate a string, integer or file predicate",
+      "kind": "program",
+      "parser": "documentation-only",
+      "aliases": [],
+      "arguments": [
+        {
+          "id": "expression",
+          "metavar": "EXPRESSION",
+          "summary": "Predicate operands and operator",
+          "type": "string",
+          "min": 0,
+          "max": null
+        }
+      ],
+      "options": [],
+      "constraints": [],
+      "subcommands": [],
+      "prose": [{ "heading": "PREDICATES", "path": "test.md" }]
+    }
+  ]
+}

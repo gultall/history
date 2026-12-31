@@ -1,0 +1,39 @@
+// Gultall command definition, version 1.
+{
+  "version": 1,
+  "default": "sleep",
+  "commands": [
+    {
+      "id": "sleep",
+      "summary": "Wait for a duration",
+      "kind": "program",
+      "parser": "generated",
+      "aliases": [],
+      "arguments": [
+        {
+          "id": "seconds",
+          "metavar": "SECONDS",
+          "summary": "seconds",
+          "type": "u64",
+          "min": 1,
+          "max": 1
+        }
+      ],
+      "options": [],
+      "constraints": [],
+      "subcommands": [],
+      "prose": [
+        {
+          "heading": "NOTES",
+          "path": "sleep.md"
+        }
+      ],
+      "policy": {
+        "option_mode": "leading",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": false
+      }
+    }
+  ]
+}

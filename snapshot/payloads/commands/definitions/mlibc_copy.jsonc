@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "default": "mlibc_copy",
+  "commands": [
+    {
+      "id": "mlibc_copy",
+      "summary": "Copy a redirected input or pipeline using hosted stdio",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [{"heading": "DESCRIPTION", "path": "mlibc_copy.md"}]
+    }
+  ]
+}

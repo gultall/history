@@ -1,0 +1,67 @@
+--- a/llvm/lib/Support/Unix/Process.inc
++++ b/llvm/lib/Support/Unix/Process.inc
+@@ -260,6 +260,10 @@
+ }
+ 
+ std::error_code Process::SafelyCloseFileDescriptor(int FD) {
++#if defined(__gultall__)
++  // There is no POSIX signal delivery to mask around close.
++  return ::close(FD) < 0 ? errnoAsErrorCode() : std::error_code();
++#else
+   // Create a signal set filled with *all* signals.
+   sigset_t FullSet, SavedSet;
+   if (sigfillset(&FullSet) < 0 || sigfillset(&SavedSet) < 0)
+@@ -292,6 +296,7 @@
+   if (ErrnoFromClose)
+     return std::error_code(ErrnoFromClose, std::generic_category());
+   return std::error_code(EC, std::generic_category());
++#endif
+ }
+ 
+ bool Process::StandardInIsUserInput() {
+--- a/llvm/lib/Support/Unix/Signals.inc
++++ b/llvm/lib/Support/Unix/Signals.inc
+@@ -293,6 +293,10 @@
+ #endif
+ 
+ static void RegisterHandlers() { // Not signal-safe.
++#ifdef __gultall__
++  // Native process faults are reported by the kernel's crash service.
++  return;
++#endif
+   // The mutex prevents other threads from registering handlers while we're
+   // doing it. We also have to protect the handlers and their count because
+   // a signal handler could fire while we're registering handlers.
+--- a/clang/tools/driver/cc1_main.cpp
++++ b/clang/tools/driver/cc1_main.cpp
+@@ -82,7 +82,7 @@
+   llvm::sys::Process::Exit(GenCrashDiag ? 70 : 1);
+ }
+ 
+-#ifdef CLANG_HAVE_RLIMITS
++#if defined(CLANG_HAVE_RLIMITS) && !defined(__gultall__)
+ /// Attempt to ensure that we have at least 8MiB of usable stack space.
+ static void ensureSufficientStack() {
+   struct rlimit rlim;
+--- a/llvm/lib/Support/CrashRecoveryContext.cpp
++++ b/llvm/lib/Support/CrashRecoveryContext.cpp
+@@ -391,6 +391,9 @@
+ }
+ 
+ static void installExceptionOrSignalHandlers() {
++#ifdef __gultall__
++  return;
++#endif
+   // Setup the signal handler.
+   struct sigaction Handler;
+   Handler.sa_handler = CrashRecoverySignalHandler;
+@@ -403,6 +406,9 @@
+ }
+ 
+ static void uninstallExceptionOrSignalHandlers() {
++#ifdef __gultall__
++  return;
++#endif
+   // Restore the previous signal handlers.
+   for (unsigned i = 0; i != NumSignals; ++i)
+     sigaction(Signals[i], &PrevActions[i], nullptr);

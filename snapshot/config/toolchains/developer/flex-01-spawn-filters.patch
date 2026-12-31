@@ -1,0 +1,289 @@
+--- a/src/filter.c
++++ b/src/filter.c
+@@ -24,6 +24,10 @@
+ /*  PURPOSE. */
+ 
+ #include "flexdef.h"
++#ifdef __gultall__
++#include <errno.h>
++#include <spawn.h>
++#endif
+ static const char * check_4_gnu_m4 =
+     "m4_dnl ifdef(`__gnu__', ,"
+     "`errprint(Flex requires GNU M4. Set the PATH or set the M4 environment variable to its path name.)"
+@@ -124,6 +127,45 @@
+ 	return f;
+ }
+ 
++#ifdef __gultall__
++static FILE *filter_input;
++static int filter_output = -1;
++
++static FILE *filter_temp(void)
++{
++	const char *directory = getenv("TMPDIR");
++	if (directory == NULL || *directory == '\0')
++		directory = ".";
++	size_t length = strlen(directory) + sizeof "/flex-XXXXXX";
++	char *name = malloc(length);
++	if (!name)
++		flexerror(_("out of memory for filter temporary file name"));
++	snprintf(name, length, "%s/flex-XXXXXX", directory);
++	int fd = mkstemp(name);
++	if (fd == -1)
++		lerr_fatal(_("cannot create filter temporary file %s: %s"),
++		           name, strerror(errno));
++	if (unlink(name) == -1)
++		lerr_fatal(_("cannot unlink filter temporary file %s: %s"),
++		           name, strerror(errno));
++	free(name);
++	FILE *stream = fdopen(fd, "w+b");
++	if (!stream)
++		lerr_fatal(_("cannot open filter temporary stream: %s"), strerror(errno));
++	return stream;
++}
++
++bool filter_apply_chain(struct filter *chain)
++{
++	if (!chain)
++		return true;
++	filter_input = filter_temp();
++	if (fflush(stdout) == EOF || (filter_output = dup(fileno(stdout))) == -1
++	    || dup2(fileno(filter_input), fileno(stdout)) == -1)
++		lerr_fatal(_("cannot stage flex output: %s"), strerror(errno));
++	return true;
++}
++#else
+ /** Fork and exec entire filter chain.
+  *  @param chain The head of the chain.
+  *  @return true on success.
+@@ -201,6 +243,8 @@
+ 	return true;
+ }
+ 
++#endif
++
+ /** Truncate the chain to max_len number of filters.
+  * @param chain the current chain.
+  * @param max_len the maximum length of the chain.
+@@ -227,6 +271,7 @@
+  *  The header file name is in extra.
+  *  @return 0 (zero) on success, and -1 on failure.
+  */
++#ifndef __gultall__
+ int filter_tee_header (struct filter *chain)
+ {
+ 	/* This function reads from stdin and writes to both the C file and the
+@@ -323,6 +368,8 @@
+ 	return 0;
+ }
+ 
++#endif
++
+ static bool is_blank_line (const char *str)
+ {
+ 	while (isspace((unsigned char) *str))
+@@ -336,7 +383,7 @@
+  * not user code. This also happens to be a good place to squeeze multiple
+  * blank lines into a single blank line.
+  */
+-int filter_fix_linedirs (struct filter *chain)
++static void fix_linedirs(FILE *input, FILE *output)
+ {
+ 	char   buf[4096];
+ 	const char *cp;
+@@ -345,10 +392,7 @@
+ 	bool    in_gen = true;	/* in generated code */
+ 	bool    last_was_blank = false;
+ 
+-	if (!chain)
+-		return 0;
+-
+-	while (fgets (buf, (int) readsz, stdin)) {
++	while (fgets (buf, (int) readsz, input)) {
+ 
+ 		regmatch_t m[10];
+ 
+@@ -403,19 +447,134 @@
+ 			last_was_blank = false;
+ 		}
+ 
+-		fputs (buf, stdout);
++		fputs (buf, output);
+ 		lineno++;
+ 	}
+-	fflush (stdout);
+-	if (ferror (stdout))
+-		lerr (_("error writing output file %s"),
+-			env.outfilename != NULL ? env.outfilename : "<stdout>");
+-
+-	else if (fclose (stdout))
+-		lerr (_("error closing output file %s"),
+-			env.outfilename != NULL ? env.outfilename : "<stdout>");
+-
++	if (ferror(input) || fflush(output) == EOF)
++		flexerror(_("error processing scanner line directives"));
++}
++
++int filter_fix_linedirs(struct filter *chain)
++{
++	if (chain) {
++		fix_linedirs(stdin, stdout);
++		if (fclose(stdout) == EOF)
++			flexerror(_("error closing scanner output"));
++	}
+ 	return 0;
+ }
+ 
++#ifdef __gultall__
++/* The generator writes its skeleton as before. Run the filters over
++ * temporary streams after generation so no child must inherit C state. */
++int filter_tee_header(struct filter *chain)
++{
++	(void) chain;
++	return 0;
++}
++
++static void copy_filter(FILE *source, FILE *destination)
++{
++	char data[4096];
++	size_t count;
++	while ((count = fread(data, 1, sizeof data, source)) != 0) {
++		if (fwrite(data, 1, count, destination) != count)
++			flexerror(_("error writing filter output"));
++	}
++	if (ferror(source))
++		flexerror(_("error reading filter input"));
++}
++
++static void reset_filter(FILE *stream)
++{
++	if (fflush(stream) == EOF || fseek(stream, 0, SEEK_SET) == -1)
++		lerr_fatal(_("error rewinding filter stream: %s"), strerror(errno));
++}
++
++static void run_m4(struct filter *filter, FILE *input, FILE *output)
++{
++	extern char **environ;
++	posix_spawn_file_actions_t actions;
++	int error = posix_spawn_file_actions_init(&actions);
++	if (error)
++		lerr_fatal(_("cannot initialize m4 file actions: %s"), strerror(error));
++	error = posix_spawn_file_actions_adddup2(&actions, fileno(input), STDIN_FILENO);
++	if (!error)
++		error = posix_spawn_file_actions_adddup2(&actions, fileno(output), STDOUT_FILENO);
++	pid_t pid;
++	if (!error)
++		error = posix_spawnp(&pid, filter->argv[0], &actions, NULL,
++		                     (char *const *) filter->argv, environ);
++	posix_spawn_file_actions_destroy(&actions);
++	if (error)
++		lerr_fatal(_("cannot start m4: %s"), strerror(error));
++	int status, result;
++	do {
++		result = waitpid(pid, &status, 0);
++	} while (result == -1 && errno == EINTR);
++	if (result == -1)
++		lerr_fatal(_("cannot wait for m4: %s"), strerror(errno));
++	if (!WIFEXITED(status) || WEXITSTATUS(status) != 0)
++		flexerror(_("m4 failed while generating scanner"));
++}
++
++static void write_branch(struct filter *next, FILE *output, const char *name, bool header)
++{
++	FILE *prologue = filter_temp();
++	fputs(check_4_gnu_m4, prologue);
++	fputs("m4_changecom`'m4_dnl\nm4_changequote`'m4_dnl\n", prologue);
++	fputs("m4_changequote([[,]])[[]]m4_dnl\nm4_define([[M4_YY_NOOP]])[[]]m4_dnl\n",
++	      prologue);
++	if (header)
++		fputs("m4_define([[M4_YY_IN_HEADER]],[[]])m4_dnl\n", prologue);
++	fprintf(prologue, "m4_define( [[M4_YY_OUTFILE_NAME]],[[[[%s]]]])m4_dnl\n", name);
++	reset_filter(filter_input);
++	copy_filter(filter_input, prologue);
++	if (header) {
++		fputc('\n', prologue);
++		if (ctrl.gen_line_dirs)
++			line_directive_out(prologue, NULL, 4000);
++		fputs("m4_undefine([[M4_YY_IN_HEADER]])m4_dnl\n", prologue);
++	}
++	reset_filter(prologue);
++	if (next) {
++		FILE *expanded = filter_temp();
++		run_m4(next, prologue, expanded);
++		reset_filter(expanded);
++		if (next->next)
++			fix_linedirs(expanded, output);
++		else
++			copy_filter(expanded, output);
++		fclose(expanded);
++	} else {
++		copy_filter(prologue, output);
++	}
++	fclose(prologue);
++	if (fflush(output) == EOF)
++		flexerror(_("error flushing generated scanner"));
++}
++
++void filter_finish_chain(void)
++{
++	if (!filter_input)
++		return;
++	if (fflush(stdout) == EOF || dup2(filter_output, fileno(stdout)) == -1)
++		lerr_fatal(_("cannot restore flex output: %s"), strerror(errno));
++	close(filter_output);
++	write_branch(output_chain->next, stdout,
++	             env.outfilename ? env.outfilename : "<stdout>", false);
++	if (output_chain->extra) {
++		const char *name = output_chain->extra;
++		FILE *header = fopen(name, "w");
++		if (!header)
++			lerr_fatal(_("cannot open scanner header %s: %s"), name, strerror(errno));
++		write_branch(output_chain->next, header, name, true);
++		if (fclose(header) == EOF)
++			lerr_fatal(_("cannot close scanner header %s: %s"), name, strerror(errno));
++	}
++	fclose(filter_input);
++	filter_input = NULL;
++}
++#endif
++
+ /* vim:set expandtab cindent tabstop=4 softtabstop=4 shiftwidth=4 textwidth=0: */
+--- a/src/flexdef.h
++++ b/src/flexdef.h
+@@ -1173,6 +1173,9 @@
+ 				  int (*filter_func) (struct filter *),
+                   void *extra);
+ extern bool filter_apply_chain(struct filter * chain);
++#ifdef __gultall__
++extern void filter_finish_chain(void);
++#endif
+ extern int filter_truncate(struct filter * chain, int max_len);
+ extern int filter_tee_header(struct filter *chain);
+ extern int filter_fix_linedirs(struct filter *chain);
+--- a/src/main.c
++++ b/src/main.c
+@@ -288,6 +288,9 @@
+ 	/* Note, flexend does not return.  It exits with its argument
+ 	 * as status.
+ 	 */
++#ifdef __gultall__
++	filter_finish_chain();
++#endif
+ 	flexend (0);
+ 
+ 	return 0;		/* keep compilers/lint happy */
+--- a/src/main.c
++++ b/src/main.c
+@@ -362,7 +362,11 @@
+ 	output_chain = filter_create_int(NULL, filter_tee_header,
+ 					 cxx_header_file () ? NULL : env.headerfilename);
+ 	if ( !(m4 = getenv("M4"))) {
++#ifdef __gultall__
++		m4 = "/bin/m4";
++#else
+ 		m4 = M4;
++#endif
+ 	}
+ 	filter_create_ext(output_chain, m4, "-P", (char *) 0);
+ 	filter_create_int(output_chain, filter_fix_linedirs, NULL);

@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "default": "base64",
+  "commands": [
+    {
+      "id": "base64",
+      "summary": "Encode or decode Base64 data",
+      "kind": "program",
+      "parser": "generated",
+      "aliases": [],
+      "arguments": [
+        {
+          "id": "file",
+          "metavar": "FILE",
+          "summary": "File",
+          "type": "string",
+          "min": 0,
+          "max": null
+        }
+      ],
+      "options": [
+        {
+          "id": "decode",
+          "short": "d",
+          "summary": "Decode input",
+          "type": "flag",
+          "default": false,
+          "repeatable": false
+        },
+        {
+          "id": "ignore",
+          "short": "i",
+          "summary": "Ignore non-alphabet bytes on decode",
+          "type": "flag",
+          "default": false,
+          "repeatable": false
+        },
+        {
+          "id": "wrap",
+          "short": "w",
+          "summary": "Set wrap width, 0 for no wrap",
+          "type": "u64",
+          "default": 76,
+          "repeatable": false,
+          "metavar": "COLUMNS"
+        }
+      ],
+      "constraints": [
+        {"exclusive": ["decode", "wrap"]}
+      ],
+      "subcommands": [],
+      "prose": [
+        {
+          "heading": "NOTES",
+          "path": "base64.md"
+        }
+      ],
+      "policy": {
+        "option_mode": "intermixed",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": true
+      }
+    }
+  ]
+}

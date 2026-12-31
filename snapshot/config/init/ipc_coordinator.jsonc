@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "startup": "completed",
+  "path": "/bin/ipc_coordinator",
+  "args": [
+    "ipc_coordinator"
+  ],
+  "wait": "fatal_nonzero",
+  "grants": [
+    {
+      "name": "system", "operations": ["lookup", "publish"]
+    },
+    {
+      "name": "session", "operations": ["lookup", "publish"]
+    }
+  ]
+}

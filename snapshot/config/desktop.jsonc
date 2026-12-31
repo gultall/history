@@ -1,0 +1,11 @@
+// A personal desktopAppearance object can override these members.
+{
+  "desktopAppearance": {
+    "launcherText": "Menu",
+    "launcherIcon": "",
+    "wallpaper": "",
+    "mode": "Solid",
+    "color": "#008080",
+    "monospaceFont": "/usr/fonts/JetBrainsMonoNL-Regular.ttf"
+  }
+}

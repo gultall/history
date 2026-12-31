@@ -1,0 +1,67 @@
+// Gultall command definition, version 1.
+{
+  "version": 1,
+  "default": "cal",
+  "commands": [
+    {
+      "id": "cal",
+      "summary": "Display a calendar and optional historical events",
+      "kind": "program",
+      "parser": "generated",
+      "aliases": [],
+      "arguments": [
+        {
+          "id": "date",
+          "metavar": "DATE",
+          "summary": "Optional YEAR or MONTH YEAR",
+          "type": "string",
+          "min": 0,
+          "max": 2
+        }
+      ],
+      "options": [
+        {
+          "id": "events",
+          "short": "e",
+          "long": "events",
+          "type": "flag",
+          "summary": "Show recorded events for today or the selected period",
+          "default": false,
+          "repeatable": false
+        },
+        {
+          "id": "monday",
+          "short": "m",
+          "long": "monday",
+          "type": "flag",
+          "summary": "Start each week on Monday",
+          "default": false,
+          "repeatable": false
+        },
+        {
+          "id": "year",
+          "short": "y",
+          "long": "year",
+          "type": "flag",
+          "summary": "Display the full year calendar",
+          "default": false,
+          "repeatable": false
+        }
+      ],
+      "constraints": [],
+      "subcommands": [],
+      "prose": [
+        {
+          "heading": "NOTES",
+          "path": "cal.md"
+        }
+      ],
+      "policy": {
+        "option_mode": "leading",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": false
+      }
+    }
+  ]
+}

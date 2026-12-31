@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "touch",
+  "commands": [
+    {
+      "id": "touch",
+      "summary": "Create files or update their timestamps",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "touch.md"
+        }
+      ]
+    }
+  ]
+}

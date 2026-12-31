@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "luac",
+  "commands": [
+    {
+      "id": "luac",
+      "summary": "Compile Lua source to bytecode",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "luac.md"
+        }
+      ]
+    }
+  ]
+}

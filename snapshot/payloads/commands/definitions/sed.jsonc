@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default": "sed",
+  "commands": [
+    {
+      "id": "sed",
+      "summary": "Edit text streams",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [
+        {
+          "heading": "DESCRIPTION",
+          "path": "sed.md"
+        }
+      ]
+    }
+  ]
+}

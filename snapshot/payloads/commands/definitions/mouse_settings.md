@@ -1,0 +1,1 @@
+Set the signed-in user's primary button, pointer speed and acceleration, double-click interval, and natural scrolling for vertical touchpad input. Test the pending double-click interval on the target. Apply saves and stays open, OK saves and closes, and Cancel discards pending changes.

@@ -1,0 +1,171 @@
+--- a/quickjs-libc.c
++++ b/quickjs-libc.c
+@@ -45,7 +45,7 @@
+ #include <dlfcn.h>
+ #include <termios.h>
+-#include <sys/ioctl.h>
++
+ #include <sys/wait.h>
+-#include <poll.h>
++
+
+ #if defined(__FreeBSD__)
+@@ -67,5 +67,5 @@
+
+ /* enable the os.Worker API. It relies on POSIX threads */
+-#define USE_WORKER
++/* Gultall has no Unix terminal, poll or process signal API. */
+
+ #ifdef USE_WORKER
+@@ -488,5 +488,5 @@
+
+
+-#if defined(_WIN32)
++#if defined(_WIN32) || defined(__gultall__)
+ static JSModuleDef *js_module_loader_so(JSContext *ctx,
+                                         const char *module_name)
+@@ -1184,4 +1184,6 @@
+     if (!s->f)
+         return JS_ThrowTypeError(ctx, "invalid file handle");
++    if (!s->close_in_finalizer)
++        return JS_ThrowTypeError(ctx, "cannot close a standard stream");
+     if (s->is_popen)
+         err = js_get_errno(pclose(s->f));
+@@ -1654,5 +1656,4 @@
+     JS_CFUNC_DEF("unsetenv", 1, js_std_unsetenv ),
+     JS_CFUNC_DEF("getenviron", 1, js_std_getenviron ),
+-    JS_CFUNC_DEF("urlGet", 1, js_std_urlGet ),
+     JS_CFUNC_DEF("loadFile", 1, js_std_loadFile ),
+     JS_CFUNC_DEF("strerror", 1, js_std_strerror ),
+@@ -1661,6 +1662,4 @@
+     /* FILE I/O */
+     JS_CFUNC_DEF("open", 2, js_std_open ),
+-    JS_CFUNC_DEF("popen", 2, js_std_popen ),
+-    JS_CFUNC_DEF("fdopen", 2, js_std_fdopen ),
+     JS_CFUNC_DEF("tmpfile", 0, js_std_tmpfile ),
+     JS_CFUNC_MAGIC_DEF("puts", 1, js_std_file_puts, 0 ),
+@@ -1732,4 +1731,5 @@
+ /**********************************************************/
+ /* 'os' object */
++#ifndef __gultall__
+
+ static JSValue js_os_open(JSContext *ctx, JSValueConst this_val,
+@@ -2129,5 +2129,6 @@
+ }
+
+-#if defined(__linux__) || defined(__APPLE__)
++#endif
++#if defined(__linux__) || defined(__APPLE__) || defined(__gultall__)
+ static int64_t get_time_ms(void)
+ {
+@@ -2166,4 +2167,5 @@
+ }
+
++#ifndef __gultall__
+ static void free_timer(JSRuntime *rt, JSOSTimer *th)
+ {
+@@ -4061,4 +4063,5 @@
+ /**********************************************************/
+
++#endif
+ static JSValue js_print(JSContext *ctx, JSValueConst this_val,
+                         int argc, JSValueConst *argv)
+@@ -4168,4 +4171,5 @@
+     struct list_head *el, *el1;
+
++#ifndef __gultall__
+     list_for_each_safe(el, el1, &ts->os_rw_handlers) {
+         JSOSRWHandler *rh = list_entry(el, JSOSRWHandler, link);
+@@ -4183,4 +4187,5 @@
+     }
+
++#endif
+     list_for_each_safe(el, el1, &ts->rejected_promise_list) {
+         JSRejectedPromiseEntry *rp = list_entry(el, JSRejectedPromiseEntry, link);
+@@ -4339,6 +4344,9 @@
+                 js_std_promise_rejection_check(ctx);
+
+-                if (os_poll_func)
+-                    os_poll_func(ctx);
++                if (!os_poll_func) {
++                    JS_FreeValue(ctx, obj);
++                    return JS_ThrowTypeError(ctx, "pending module has no runnable jobs");
++                }
++                os_poll_func(ctx);
+             }
+         } else {
+--- a/quickjs.c
++++ b/quickjs.c
+@@ -56,5 +56,7 @@
+ #endif
+
+-#if defined(__APPLE__)
++#if defined(__gultall__)
++#define MALLOC_OVERHEAD  ((int)sizeof(max_align_t))
++#elif defined(__APPLE__)
+ #define MALLOC_OVERHEAD  0
+ #else
+@@ -2134,8 +2136,26 @@
+ }
+
++/* mlibc does not expose malloc_usable_size. Track the requested payload
++   in an aligned prefix so memory limits and GC thresholds remain accurate. */
++static void *gultall_resize(void *ptr, size_t size)
++{
++    max_align_t *p = ptr;
++    if (size > SIZE_MAX - sizeof(*p))
++        return NULL;
++    p = realloc(p ? p - 1 : NULL, size + sizeof(*p));
++    if (!p)
++        return NULL;
++    memcpy(p, &size, sizeof(size));
++    return p + 1;
++}
++
+ /* default memory allocation functions with memory limitation */
+ static size_t js_def_malloc_usable_size(const void *ptr)
+ {
+-#if defined(__APPLE__)
++#if defined(__gultall__)
++    size_t size;
++    memcpy(&size, (const max_align_t *)ptr - 1, sizeof(size));
++    return size;
++#elif defined(__APPLE__)
+     return malloc_size(ptr);
+ #elif defined(_WIN32)
+@@ -2161,5 +2181,5 @@
+         return NULL;
+
+-    ptr = malloc(size);
++    ptr = gultall_resize(NULL, size);
+     if (!ptr)
+         return NULL;
+@@ -2177,5 +2197,5 @@
+     s->malloc_count--;
+     s->malloc_size -= js_def_malloc_usable_size(ptr) + MALLOC_OVERHEAD;
+-    free(ptr);
++    free((max_align_t *)ptr - 1);
+ }
+
+@@ -2193,5 +2213,5 @@
+         s->malloc_count--;
+         s->malloc_size -= old_size + MALLOC_OVERHEAD;
+-        free(ptr);
++        free((max_align_t *)ptr - 1);
+         return NULL;
+     }
+@@ -2199,5 +2219,5 @@
+         return NULL;
+
+-    ptr = realloc(ptr, size);
++    ptr = gultall_resize(ptr, size);
+     if (!ptr)
+         return NULL;
+--- a/quickjs.h
++++ b/quickjs.h
+@@ -327,3 +327,4 @@
+ #ifndef JS_DEFAULT_STACK_SIZE
+-#define JS_DEFAULT_STACK_SIZE (1024 * 1024)
++/* Reserve half the default 64 KiB Gultall stack for the embedding host. */
++#define JS_DEFAULT_STACK_SIZE (32 * 1024)
+ #endif

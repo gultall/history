@@ -1,0 +1,288 @@
+{
+  "version": 1,
+  "default": "acl",
+  "commands": [
+    {
+      "id": "acl",
+      "kind": "program",
+      "parser": "documentation-only",
+      "summary": "Inspect, replace, or edit native ACL policies",
+      "options": [
+        {
+          "id": "nofollow",
+          "long": "nofollow",
+          "type": "flag",
+          "summary": "Select the final symlink itself"
+        }
+      ],
+      "subcommands": [
+        {
+          "id": "get",
+          "parser": "documentation-only",
+          "summary": "Display the owner UUID and policies",
+          "arguments": [
+            {
+              "id": "path",
+              "metavar": "PATH",
+              "summary": "Inode pathname",
+              "type": "string",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "options": []
+        },
+        {
+          "id": "set",
+          "parser": "documentation-only",
+          "summary": "Replace an access policy",
+          "arguments": [
+            {
+              "id": "path",
+              "metavar": "PATH",
+              "summary": "Inode pathname",
+              "type": "string",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "options": [
+            {
+              "id": "owner",
+              "long": "owner",
+              "type": "string",
+              "metavar": "MASK",
+              "summary": "Owner permissions"
+            },
+            {
+              "id": "world",
+              "long": "world",
+              "type": "string",
+              "metavar": "MASK",
+              "summary": "World permissions"
+            },
+            {
+              "id": "tag",
+              "long": "tag",
+              "type": "string",
+              "metavar": "UUID ALLOW:DENY",
+              "repeatable": true,
+              "summary": "Add or replace the rule for a tag"
+            },
+            {
+              "id": "user",
+              "long": "user",
+              "type": "string",
+              "metavar": "NAME ALLOW:DENY",
+              "repeatable": true,
+              "summary": "Add or replace a rule by account name"
+            },
+            {
+              "id": "user-uuid",
+              "long": "user-uuid",
+              "type": "string",
+              "metavar": "UUID ALLOW:DENY",
+              "repeatable": true,
+              "summary": "Add or replace a rule by account UUID"
+            }
+          ]
+        },
+        {
+          "id": "edit",
+          "parser": "documentation-only",
+          "summary": "Merge changes into an access policy atomically",
+          "arguments": [
+            {
+              "id": "path",
+              "metavar": "PATH",
+              "summary": "Inode pathname",
+              "type": "string",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "options": [
+            {
+              "id": "owner",
+              "long": "owner",
+              "type": "string",
+              "metavar": "MASK",
+              "summary": "Owner permissions"
+            },
+            {
+              "id": "world",
+              "long": "world",
+              "type": "string",
+              "metavar": "MASK",
+              "summary": "World permissions"
+            },
+            {
+              "id": "tag",
+              "long": "tag",
+              "type": "string",
+              "metavar": "UUID ALLOW:DENY",
+              "repeatable": true,
+              "summary": "Add or replace the rule for a tag"
+            },
+            {
+              "id": "remove-tag",
+              "long": "remove-tag",
+              "type": "string",
+              "metavar": "UUID",
+              "repeatable": true,
+              "summary": "Remove the rule for a tag"
+            },
+            {
+              "id": "user",
+              "long": "user",
+              "type": "string",
+              "metavar": "NAME ALLOW:DENY",
+              "repeatable": true,
+              "summary": "Add or replace a rule by account name"
+            },
+            {
+              "id": "user-uuid",
+              "long": "user-uuid",
+              "type": "string",
+              "metavar": "UUID ALLOW:DENY",
+              "repeatable": true,
+              "summary": "Add or replace a rule by account UUID"
+            },
+            {
+              "id": "remove-user",
+              "long": "remove-user",
+              "type": "string",
+              "metavar": "NAME",
+              "repeatable": true,
+              "summary": "Remove the rule for an account name"
+            },
+            {
+              "id": "remove-user-uuid",
+              "long": "remove-user-uuid",
+              "type": "string",
+              "metavar": "UUID",
+              "repeatable": true,
+              "summary": "Remove the rule for an account UUID"
+            }
+          ]
+        },
+        {
+          "id": "default-file",
+          "parser": "documentation-only",
+          "summary": "Replace the policy inherited by new files",
+          "arguments": [
+            {
+              "id": "path",
+              "metavar": "PATH",
+              "summary": "Inode pathname",
+              "type": "string",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "options": [
+            {
+              "id": "owner",
+              "long": "owner",
+              "type": "string",
+              "metavar": "MASK",
+              "summary": "Owner permissions"
+            },
+            {
+              "id": "world",
+              "long": "world",
+              "type": "string",
+              "metavar": "MASK",
+              "summary": "World permissions"
+            },
+            {
+              "id": "tag",
+              "long": "tag",
+              "type": "string",
+              "metavar": "UUID ALLOW:DENY",
+              "repeatable": true,
+              "summary": "Add or replace the rule for a tag"
+            },
+            {
+              "id": "user",
+              "long": "user",
+              "type": "string",
+              "metavar": "NAME ALLOW:DENY",
+              "repeatable": true,
+              "summary": "Add or replace a rule by account name"
+            },
+            {
+              "id": "user-uuid",
+              "long": "user-uuid",
+              "type": "string",
+              "metavar": "UUID ALLOW:DENY",
+              "repeatable": true,
+              "summary": "Add or replace a rule by account UUID"
+            }
+          ]
+        },
+        {
+          "id": "default-directory",
+          "parser": "documentation-only",
+          "summary": "Replace the policy inherited by new directories",
+          "arguments": [
+            {
+              "id": "path",
+              "metavar": "PATH",
+              "summary": "Inode pathname",
+              "type": "string",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "options": [
+            {
+              "id": "owner",
+              "long": "owner",
+              "type": "string",
+              "metavar": "MASK",
+              "summary": "Owner permissions"
+            },
+            {
+              "id": "world",
+              "long": "world",
+              "type": "string",
+              "metavar": "MASK",
+              "summary": "World permissions"
+            },
+            {
+              "id": "tag",
+              "long": "tag",
+              "type": "string",
+              "metavar": "UUID ALLOW:DENY",
+              "repeatable": true,
+              "summary": "Add or replace the rule for a tag"
+            },
+            {
+              "id": "user",
+              "long": "user",
+              "type": "string",
+              "metavar": "NAME ALLOW:DENY",
+              "repeatable": true,
+              "summary": "Add or replace a rule by account name"
+            },
+            {
+              "id": "user-uuid",
+              "long": "user-uuid",
+              "type": "string",
+              "metavar": "UUID ALLOW:DENY",
+              "repeatable": true,
+              "summary": "Add or replace a rule by account UUID"
+            }
+          ]
+        }
+      ],
+      "prose": [
+        {
+          "heading": "NOTES",
+          "path": "acl.md"
+        }
+      ]
+    }
+  ]
+}

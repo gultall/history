@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "path": "/usr/libexec/mountd",
+  "args": ["mountd"],
+  "scope": "login",
+  "start": "desktop-ready",
+  "wait": "once",
+  "grants": []
+}

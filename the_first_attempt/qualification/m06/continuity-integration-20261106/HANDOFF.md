@@ -1,0 +1,35 @@
+# M06 implementation handoff
+
+Local branch `M_06_dev`, trunk base278, local implementation sequence +1 through +54. The parent of this final integration commit is +53 `12725ae2d89cc00f88012c876be68b8821634914`; obtain the final tip with `vc status`. No push, tag or trunk advancement is authorized or performed. Independent review owns acceptance, publication and debt closure.
+
+## Implementation
+
+The branch implements protected authentication and account administration, actual kernel session admission and logout/lock cuts, target-password runas, application registry/immutable bindings, user consent and development continuity, RAM/persistent credential vaults, and separate native `bc`/`pingsay` executables. Earlier focused handoffs under `qualification/m06/` identify each subsystem and qualification scope. The founder approved native exchange sealing and Root-only opaque32-byte protected-record CAS during this assignment; no new architecture decision remains pending.
+
+This final increment integrates Source capture/activation/Inspect, paid immutable code reads and actual controller lifetimes. Scoped control writers retain their original private key and Effect through coherent settlement. An accepted machine-ledger publication fences reentrant destructive progress; uncertain completion forces actual-ledger reload, and an observed exact COMMIT wins over a late cancellation. Accepted UPDATE_SECURITY retains its original native ticket beyond admission timeout until terminal POLL; it is never replayed. Negative broker replies wait for a coherent nonzero native revision under their original deadline.
+
+Root's data reservation is computed from the validated bootstrap image and existing resource/constructor envelopes, rather than raising object, handle or concurrency maxima. Actual KVM pressure receipts prove old512-page admission refusal, current guaranteed admission under exhausted general promises and exact20-page refund. This is a conservative reservation, usually4788 pages; it reduces general headroom by about16.7MiB relative to512 pages. Data-admission evidence does not claim a durability experiment. Observation and intrusive pressure profiles are separate; shipping builds omit their engineering observation selectors and sampling.
+
+Protected controller setup now supplies a finite continuation after consuming a coherent private writer receipt. Without this integration, the actual State wait regression selects an infinite wait despite the next finite setup phase being runnable. Accepted writes still use Registry watches; active controllers retain no frontend timer. Native setup/activation passes on1/8 CPUs. The warm-rebuild fixture now waits for each actual terminal event before reading the last receipt; its former200-job foreground polling interfered with the second request's deadline. The corrected native warm case performs six successful updates per CPU with retained writer charge20 pages throughout, without increasing deadlines or replaying writes.
+
+## Evidence and scope
+
+`final-validation/` contains guarded current-source checks, scoped component results, raw sanitized native receipts, source/image identities and failed-attempt disclosures. The source-only setup patch and old/fixed regressions are retained. The source was frozen during each broad run. Only focused checks ran during subsequent fixture diagnosis; remaining affected components were completed without repeating the already-passing pressure or unrelated broker/script/identity suites.
+
+The final integration checks and component matrix are summarized in `final-validation/validation-summary.json`. Full `just check` includes the configured Rust suites, warnings-denied Clippy profiles, Python tests and static relationships. `just build` completes without warnings/errors. The authenticated broker, script separation and identity/revision suites passed on1/8 CPUs at the preceding coherent candidate; the only later production change is the protected setup continuation, exercised by the Source components. Authentication, vault, runas and management regression packets identify their earlier exact common image. These scoped component passes are not a claim that every historical suite ran on the newest shipping image.
+
+The original maintained development-suite attempt passed pressure1/8 and then failed the normal warm polling fixture. Its failure is preserved. After the fixture-only correction, warm1/8 and the remaining loss/handshake/exit components run through the maintained driver against the same observation image. The composed record distinguishes those executions from a single uninterrupted successful recipe invocation. Independent validation can rerun `just verify-development kvm` from the committed source.
+
+Earlier unsuccessful candidates are retained with their corrections: zero-deadline WAIT/WouldBlock regression, preaccept RESUME backpressure qualifier, missing next-command payload, early cold reservation lookup and captured-input harness coupling. The old RESUME failure's precise syscall status was not captured; its native assertion and failed image remain identified. Do not infer a reproduced original cause from a later passing diagnostic replay.
+
+## Debt and acceptance limits
+
+**TD-003 blocking outcomes implemented:** durable mutable-authority revisions/admission replace the boot-immutable snapshot; entropy and storage have independent device identity/queue/failure custody; expanded backing/reservation paths have admission/refund and cleanup evidence. Earlier +2/+4 implementation and evidence are under `authority-20261103`, `rng-source` and `rng-20261103`; this increment adds native integration and computed Root-reservation evidence. Reviewer verification/closure remains required. General multiple-storage-device support is not claimed. No applicable blocking debt is knowingly left without an implementation; the persistent register remains unchanged.
+
+**TD-001:** its approved M07 blocking boundary and narrow queue-guard exception are unchanged. No filesystem/device wait or new record execution is moved into that guard.
+
+**Nonblocking proposal:** RAM-vault historical reconstruction remains quadratic in retained history count; a later indexed representation can reduce that cost. No debt blocking condition is weakened or unilaterally closed.
+
+**Unmet acceptance/review gates:** an actual human or delegated-maintainer trusted-text trace (authenticate/elevate/runas/development scope/audit) remains to be recorded. Scripted steps are not labeled human evidence. A precise native controller-death injection between acceptance and POLL of51/49 has not been run; actual host actor/Io tests cover those custody/cancellation/uncertain-COMMIT boundaries, while native controller death, broker replacement and storage crash cuts are separate evidence. Review must assess that coverage limit. Physical KDF/entropy/platform qualification remains at its specified later boundary, not inferred from QEMU.
+
+The local implementation is submitted for independent validation only; M06 is not accepted or published by this handoff.

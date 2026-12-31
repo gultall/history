@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "path": "/usr/libexec/login-actions",
+  "args": [
+    "login-actions"
+  ],
+  "scope": "login",
+  "start": "desktop-ready",
+  "wait": "once",
+  "grants": [],
+  "after": [
+    {
+      "target": "graphical-session"
+    }
+  ]
+}

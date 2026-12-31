@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "default": "file",
+  "commands": [
+    {
+      "id": "file",
+      "summary": "Classify files by content and type",
+      "kind": "program",
+      "parser": "generated",
+      "aliases": [],
+      "arguments": [
+        {"id": "file", "metavar": "FILE", "summary": "Path or - for standard input", "type": "string", "min": 1, "max": null}
+      ],
+      "options": [
+        {"id": "brief", "short": "b", "long": "brief", "summary": "Omit the operand name", "type": "flag", "default": false, "repeatable": false},
+        {"id": "nofollow", "short": "h", "summary": "Describe symbolic links themselves (default)", "type": "flag", "default": false, "repeatable": false},
+        {"id": "follow", "short": "L", "summary": "Follow symbolic links", "type": "flag", "default": false, "repeatable": false}
+      ],
+      "constraints": [{"exclusive": ["nofollow", "follow"]}],
+      "subcommands": [],
+      "prose": [{"heading": "NOTES", "path": "file.md"}],
+      "policy": {
+        "option_mode": "intermixed",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": true
+      }
+    }
+  ]
+}

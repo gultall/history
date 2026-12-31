@@ -1,0 +1,12 @@
+# A gultall pine
+$the_cow = <<EOC;
+ $thoughts         /\\
+  $thoughts       /  \\
+         /____\\
+         /    \\
+        /______\\
+        /      \\
+       /________\\
+           ||
+           ||
+EOC

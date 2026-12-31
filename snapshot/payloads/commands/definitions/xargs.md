@@ -1,0 +1,3 @@
+`xargs [-0rtx] [-E eof] [-n count] [-s bytes] [command [argument ...]]`
+
+Read items from standard input and invoke command (echo by default) with the initial arguments followed by each batch of items. Whitespace separates items and quotes and backslashes protect input characters. -0 reads literal NUL-delimited items. -E sets a logical end marker in whitespace mode. -n limits items per call. -s limits the argument strings including their terminators, with a default of 131072 bytes. -x fails if the byte limit would split a batch. -r skips an empty input and -t prints each invocation. Children have empty standard input. Status 123 reports a nonzero child result, 124 a child status of 255, 125 a terminated child, 126 a launch failure, and 127 a missing command.

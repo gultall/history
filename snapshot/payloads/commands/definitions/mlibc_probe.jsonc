@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "default": "mlibc_probe",
+  "commands": [
+    {
+      "id": "mlibc_probe",
+      "summary": "Check the static hosted C runtime",
+      "kind": "program",
+      "parser": "documentation-only",
+      "options": [
+        {"id": "file", "short": "f", "metavar": "PATH", "summary": "Create and exercise a new scratch file", "type": "string"}
+      ],
+      "prose": [{"heading": "DESCRIPTION", "path": "mlibc_probe.md"}]
+    }
+  ]
+}

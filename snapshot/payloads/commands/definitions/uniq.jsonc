@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "default": "uniq",
+  "commands": [
+    {
+      "id": "uniq",
+      "summary": "Filter adjacent repeated records",
+      "kind": "program",
+      "parser": "generated",
+      "aliases": [],
+      "arguments": [
+        {
+          "id": "path",
+          "metavar": "PATH",
+          "summary": "Optional input and output path, in that order",
+          "type": "string",
+          "min": 0,
+          "max": 2
+        }
+      ],
+      "options": [
+        {
+          "id": "count",
+          "short": "c",
+          "summary": "Prefix each record with its count",
+          "type": "flag",
+          "default": false,
+          "repeatable": false
+        },
+        {
+          "id": "duplicates",
+          "short": "d",
+          "summary": "Show repeated records",
+          "type": "flag",
+          "default": false,
+          "repeatable": false
+        },
+        {
+          "id": "unique",
+          "short": "u",
+          "summary": "Show only single records",
+          "type": "flag",
+          "default": false,
+          "repeatable": false
+        },
+        {
+          "id": "ignore-case",
+          "short": "i",
+          "summary": "Fold ASCII case",
+          "type": "flag",
+          "default": false,
+          "repeatable": false
+        },
+        {
+          "id": "zero",
+          "short": "z",
+          "summary": "Use NUL-delimited records",
+          "type": "flag",
+          "default": false,
+          "repeatable": false
+        },
+        {
+          "id": "fields",
+          "short": "f",
+          "summary": "Skip initial whitespace-separated fields",
+          "type": "u64",
+          "default": 0,
+          "repeatable": false,
+          "metavar": "FIELDS"
+        },
+        {
+          "id": "skip",
+          "short": "s",
+          "summary": "Skip bytes after fields",
+          "type": "u64",
+          "default": 0,
+          "repeatable": false,
+          "metavar": "BYTES"
+        },
+        {
+          "id": "width",
+          "short": "w",
+          "summary": "Compare at most this many bytes (0 means unlimited)",
+          "type": "u64",
+          "default": 0,
+          "repeatable": false,
+          "metavar": "BYTES"
+        }
+      ],
+      "constraints": [],
+      "subcommands": [],
+      "prose": [
+        {
+          "heading": "NOTES",
+          "path": "uniq.md"
+        }
+      ],
+      "policy": {
+        "option_mode": "intermixed",
+        "double_dash": "terminator",
+        "unknown_option": "error",
+        "short_clusters": true
+      }
+    }
+  ]
+}

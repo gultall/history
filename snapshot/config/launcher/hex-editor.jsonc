@@ -1,0 +1,6 @@
+{
+  "name": "Hex Editor",
+  "executable": "/bin/hex-editor",
+  "file_types": ["bin"],
+  "mime_types": ["application/octet-stream"]
+}

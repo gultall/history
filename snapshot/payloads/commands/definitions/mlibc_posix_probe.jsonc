@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "default": "mlibc_posix_probe",
+  "commands": [
+    {
+      "id": "mlibc_posix_probe",
+      "summary": "Check sleep, futexes and hosted symbolic link inspection",
+      "kind": "program",
+      "parser": "documentation-only",
+      "prose": [{"heading": "DESCRIPTION", "path": "mlibc_posix_probe.md"}]
+    }
+  ]
+}

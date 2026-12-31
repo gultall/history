@@ -1,0 +1,8 @@
+{
+  "name": "Font Demo",
+  "executable": "/bin/surfacedemo",
+  "arguments": [
+    "font"
+  ],
+  "icon": "/usr/images/launcher/font-demo.png"
+}
